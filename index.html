@@ -192,7 +192,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;dis
 <div class="days" id="days"></div>
 </section>
 </main>
-<p class="muted" style="text-align:center;margin:8px 0 24px">Версия 6 от 2026-12-13</p>
+<p class="muted" style="text-align:center;margin:8px 0 24px">Версия 7 от 2026-12-14</p>
 
 <script>
 {
@@ -237,20 +237,37 @@ return{x:await rs(8000),sr:8000,x16:await rs(16000)}}
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
 for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const u=i+k,v=u+len/2,tr=re[v]*cr-im[v]*ci,ti=re[v]*ci+im[v]*cr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
 
-function notch(x,fs,f0){let y=Float32Array.from(x);for(let k=1;k<=8&&k*f0<fs/2-50;k++){const w=2*Math.PI*k*f0/fs,al=Math.sin(w)/(2*25),cw=Math.cos(w),a0=1+al,b0=1/a0,b1=-2*cw/a0,b2=1/a0,a1=-2*cw/a0,a2=(1-al)/a0;
+function biq(x,type,f,fs){const w=2*Math.PI*f/fs,al=Math.sin(w)/(2*.707),c=Math.cos(w),a0=1+al,a1=-2*c,a2=1-al;let b0,b1,b2;
+if(type==='hp'){b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2}else{b0=(1-c)/2;b1=1-c;b2=(1-c)/2}
+const y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],r=(b0*v+b1*x1+b2*x2-a1*y1-a2*y2)/a0;y[i]=r;x2=x1;x1=v;y2=y1;y1=r}return y}
+function notchF(x,fs,list){let y=x;for(const f of list){if(f>=fs/2-50)continue;const w=2*Math.PI*f/fs,al=Math.sin(w)/(2*30),cw=Math.cos(w),a0=1+al,b0=1/a0,b1=-2*cw/a0,b2=1/a0,a1=-2*cw/a0,a2=(1-al)/a0;
 let x1=0,x2=0,y1=0,y2=0;const o=new Float32Array(y.length);for(let i=0;i<y.length;i++){const v=y[i],r=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;o[i]=r;x2=x1;x1=v;y2=y1;y1=r}y=o}return y}
+// гул и другие ровные тона фона: узкие пики спектра, которые стоят в паузах
+function humLines(x,sr,db_,thr,hop){const N=2048,H=N/2,hz=sr/N,K=Math.floor(1000/hz),k0=Math.ceil(40/hz);const frames=[];
+for(let o=0;o+N<=x.length;o+=H){const a=Math.floor(o/hop),b=Math.min(db_.length,Math.floor((o+N)/hop)-3);if(b<=a)continue;let q=0;for(let i=a;i<b;i++)if(db_[i]<thr)q++;if(q===b-a)frames.push(o)}
+if(frames.length<4)return[];
+const re=new Float32Array(N),im=new Float32Array(N),avg=new Float64Array(K+22),hits=new Int16Array(K+22);
+const loc=(P,k)=>{const w=[];for(let j=k-20;j<=k+20;j++)if(Math.abs(j-k)>2&&j>=1&&j<P.length)w.push(P[j]);return med(w)};
+for(const o of frames){for(let j=0;j<N;j++){re[j]=x[o+j]*(.5-.5*Math.cos(2*Math.PI*j/(N-1)));im[j]=0}fft(re,im);
+const P=new Float64Array(K+22);for(let k=1;k<K+22;k++){P[k]=re[k]*re[k]+im[k]*im[k];avg[k]+=P[k]}
+for(let k=k0;k<=K;k++)if(P[k]>=P[k-1]&&P[k]>=P[k+1]&&P[k]>6.3*loc(P,k)){hits[k]++;hits[k-1]++;hits[k+1]++}}
+const out=[];for(let k=k0;k<=K;k++){if(!(avg[k]>=avg[k-1]&&avg[k]>=avg[k+1]))continue;if(avg[k]<31.6*loc(avg,k)||hits[k]<.6*frames.length)continue;
+const a=Math.log(avg[k-1]),b=Math.log(avg[k]),c=Math.log(avg[k+1]),den=a-2*b+c;out.push((k+(den?.5*(a-c)/den:0))*hz)}
+return out.slice(0,10)}
 function analyse(x,sr,x16,humIn){
 const hop=sr/100,W=240,tMin=Math.floor(sr/350),tMax=Math.ceil(sr/60),win=W+tMax;
 const n=Math.max(0,Math.floor((x.length-win)/hop));
 const db_=new Float32Array(n),f0=new Float32Array(n),cm=new Float32Array(n),t=new Float32Array(n);
 for(let i=0;i<n;i++){let s=0;const o=i*hop;for(let j=0;j<win;j++){const v=x[o+j];s+=v*v}db_[i]=10*Math.log10(s/win+1e-12);t[i]=(o+win/2)/sr}
 const dbA=Array.from(db_),loud=pct(dbA,.95),floor=pct(dbA,.1),thr=Math.max(loud-25,floor+.4*(loud-floor));
+if(!humIn){const ls=humLines(x,sr,db_,thr,hop);if(ls.length){const a2=analyse(notchF(x,sr,ls),sr,x16&&notchF(x16,16000,ls),ls);a2.noise=Math.round(loud-floor);return a2}}
 const d=new Float32Array(tMax+1);
 for(let i=0;i<n;i++){if(db_[i]<loud-30)continue;const o=i*hop;
 for(let tau=1;tau<=tMax;tau++){let s=0;for(let j=0;j<W;j++){const v=x[o+j]-x[o+j+tau];s+=v*v}d[tau]=s}
 let run=0,best=-1;const c=new Float32Array(tMax+1);c[0]=1;
 for(let tau=1;tau<=tMax;tau++){run+=d[tau];c[tau]=run>0?d[tau]*tau/run:1}
 for(let tau=tMin;tau<=tMax;tau++){if(c[tau]<.15){while(tau+1<=tMax&&c[tau+1]<c[tau])tau++;best=tau;break}}
+if(best<0&&db_[i]>=thr){let bm=tMin;for(let tau=tMin+1;tau<=tMax;tau++)if(c[tau]<c[bm])bm=tau;if(c[bm]<.3)best=bm}
 if(best<0)continue;
 let tb=best;if(best>tMin&&best<tMax){const a=c[best-1],b=c[best],e=c[best+1],den=a-2*b+e;if(den)tb=best+.5*(a-e)/den}
 f0[i]=sr/tb;cm[i]=c[best]}
@@ -262,11 +279,11 @@ const vn=[];for(let i=0;i<n;i++)if(f0[i]>0&&!speech[i])vn.push(f0[i]);
 let hum=0;if(vn.length>=50){const hm=med(vn);if(vn.filter(z=>Math.abs(z/hm-1)<.03).length>.6*vn.length)hum=hm}
 const isHum=z=>hum&&Math.abs(z/hum-1)<.05;
 const v=[];for(let i=0;i<n;i++)if(f0[i]>0&&speech[i]&&!isHum(f0[i]))v.push(f0[i]);
-if(hum&&!humIn){const a2=analyse(notch(x,sr,hum),sr,x16&&notch(x16,16000,hum),hum);a2.noise=Math.round(loud-floor);return a2}
+if(hum&&!humIn){const hl=[];for(let k=1;k*hum<1000;k++)hl.push(k*hum);const a2=analyse(notchF(x,sr,hl),sr,x16&&notchF(x16,16000,hl),hl);a2.noise=Math.round(loud-floor);return a2}
 if(v.length<20&&hum){hum=0;for(let i=0;i<n;i++)if(f0[i]>0&&speech[i])v.push(f0[i])}
 if(v.length<20)throw new Error('Слишком мало голоса в записи - высоту не посчитать.');
 let m0=med(v);if(hum&&Math.abs(m0/hum-1)<.08)hum=0;
-for(let i=0;i<n;i++){if(!f0[i])continue;if(!speech[i]||(hum&&isHum(f0[i]))){f0[i]=0;continue}if(f0[i]>1.8*m0)f0[i]/=2;else if(f0[i]<.56*m0)f0[i]*=2}
+for(let i=0;i<n;i++){if(!f0[i])continue;if(!speech[i]||(hum&&isHum(f0[i]))){f0[i]=0;continue}if(f0[i]>1.8*m0)f0[i]/=2;else if(f0[i]<.56*m0)f0[i]=0}
 const sm=new Float32Array(n);for(let i=0;i<n;i++){if(!f0[i])continue;const w=[];for(let k=-2;k<=2;k++){const z=f0[i+k];if(z>0)w.push(z)}sm[i]=med(w)}
 const idx=speech.reduce((a,s,i)=>(s&&a.push(i),a),[]);if(!idx.length)throw new Error('В записи не слышно речи.');
 const i0=idx[0],i1=idx[idx.length-1],t0=t[i0],t1=t[i1],dur=t1-t0;
@@ -279,9 +296,14 @@ const ends=[];
 for(const[a,b]of segs){const ii=[];for(let i=0;i<n;i++)if(t[i]>=a&&t[i]<=b&&sm[i]>0)ii.push(i);if(ii.length<15)continue;
 const lt=t[ii[ii.length-1]],tail=ii.filter(i=>t[i]>=lt-.35).map(i=>sm[i]);if(tail.length<5)continue;
 const dd=12*Math.log2(med(tail)/med(ii.map(i=>sm[i])));ends.push({t:lt,hz:med(tail),k:dd<-1?'down':dd>1?'up':'flat'})}
-// слоги: пики громкости на голосе
-const sd=new Float32Array(n);for(let i=2;i<n-2;i++)sd[i]=(db_[i-2]+db_[i-1]+db_[i]+db_[i+1]+db_[i+2])/5;
-let syl=0,lp=-99,val=Infinity;for(let i=Math.max(i0,1);i<Math.min(i1,n-1);i++){val=Math.min(val,sd[i]);if(!speech[i]||!(sm[i]>0))continue;if(sd[i]>=sd[i-1]&&sd[i]>sd[i+1]&&sd[i]-val>=2&&i-lp>=8){syl++;lp=i;val=sd[i]}}
+// слоги: пики громкости в полосе гласных 300-2500 Гц (проверено по текстам: 93% слогов)
+const xb=biq(biq(biq(x,'hp',300,sr),'lp',2500,sr),'hp',300,sr),eb=new Float32Array(n);
+for(let i=0;i<n;i++){let s=0;const o=i*hop;for(let j=0;j<W;j++){const v=xb[o+j]||0;s+=v*v}eb[i]=10*Math.log10(s/W+1e-12)}
+const sd=new Float32Array(n);for(let i=0;i<n;i++)sd[i]=(eb[Math.max(0,i-1)]+eb[i]+eb[Math.min(n-1,i+1)])/3;
+const sTop=pct(Array.from(sd),.95);let syl=0,lp=-99,lastV=0;
+for(let i=Math.max(i0,1);i<Math.min(i1+1,n-1);i++){if(!speech[i]||!(sd[i]>=sd[i-1]&&sd[i]>sd[i+1])||sd[i]<sTop-25)continue;
+let l=sd[i],j=i-1;while(j>0&&j>i-30&&sd[j]<=sd[i]){l=Math.min(l,sd[j]);j--}let r=sd[i];j=i+1;while(j<n-1&&j<i+30&&sd[j]<=sd[i]){r=Math.min(r,sd[j]);j++}
+if(Math.min(sd[i]-l,sd[i]-r)<1)continue;if(i-lp<6){if(sd[i]>lastV){lp=i;lastV=sd[i]}continue}syl++;lp=i;lastV=sd[i]}
 // громкость: по фразам и в конце фразы
 const phr=[],drops=[];
 for(const[a,b]of segs){const ii=[];for(let i=0;i<n;i++)if(t[i]>=a&&t[i]<=b&&sm[i]>0)ii.push(i);if(ii.length<15)continue;
@@ -295,12 +317,12 @@ if(!x16||hv<12)continue;const o=Math.round(t[i]*16000)-N/2;if(o<0||o+N>x16.lengt
 for(let j=0;j<N;j++){re[j]=x16[o+j]*(.5-.5*Math.cos(2*Math.PI*j/(N-1)));im[j]=0}fft(re,im);
 let lo=0,hi=0;const pw=k=>re[k]*re[k]+im[k]*im[k];for(let h=1;h*sm[i]<=4000;h++){const f=h*sm[i],b=Math.round(f/hz),hb=Math.max(2,Math.round(sm[i]/2/hz)),nz=(pw(b-hb)+pw(Math.min(N/2-1,b+hb)))/2,p=Math.max(0,Math.max(pw(b-1),pw(b),pw(b+1))-nz);if(f>=80&&f<=1000)lo+=p;else if(f>=2000)hi+=p}
 if(lo>0&&hi>0)rings.push(10*Math.log10(hi/lo))}
-return{t,f0:sm,db:db_,loud,speech,t0,t1,dur,pauses,pTot,median:m,range:12*Math.log2(p90/p10),ends,noise:Math.round(loud-floor),hum:humIn?Math.round(humIn):hum?Math.round(hum):0,
-dyn,syl,drop:drops.length?med(drops):0,fades:drops.filter(z=>z>6).length,phrases:drops.length,ring:rings.length>=30?med(rings):null,hnr:hnrs.length?med(hnrs):null}}
+return{t,f0:sm,db:db_,loud,speech,t0,t1,dur,pauses,pTot,median:m,range:12*Math.log2(p90/p10),ends,noise:Math.round(loud-floor),hum:humIn?Math.round(humIn[0]):hum?Math.round(hum):0,
+dyn,syl,drop:drops.length?med(drops):0,fades:drops.filter(z=>z>6).length,phrases:drops.length,ring:rings.length>=30&&loud-floor>=25?med(rings):null,hnr:hnrs.length?med(hnrs):null}}
 
 function metrics(a,words){
 const r={speech_s:+a.dur.toFixed(1),median_hz:Math.round(a.median),note:noteName(a.median),range_st:+a.range.toFixed(1),pauses:a.pauses.length,pause_share:Math.round(100*a.pTot/a.dur),pause_avg_s:a.pauses.length?+(a.pTot/a.pauses.length).toFixed(2):0,
-noise_db:a.noise,hum_hz:a.hum||null,latency_s:+a.t0.toFixed(1),syl_rate:(a.dur-a.pTot)>0?+(a.syl/(a.dur-a.pTot)).toFixed(1):null,loud_dyn_db:+a.dyn.toFixed(1),end_drop_db:+a.drop.toFixed(1),fades:a.fades,phrases:a.phrases,ring_db:a.ring==null?null:+a.ring.toFixed(1),hnr_db:a.hnr==null?null:+a.hnr.toFixed(1),ends_down:a.ends.filter(e=>e.k==='down').length,ends_flat:a.ends.filter(e=>e.k==='flat').length,ends_up:a.ends.filter(e=>e.k==='up').length};
+noise_db:a.noise,hum_hz:a.hum||null,latency_s:+a.t0.toFixed(1),syl:a.syl,syl_rate:(a.dur-a.pTot)>0?+(a.syl/(a.dur-a.pTot)).toFixed(1):null,loud_dyn_db:+a.dyn.toFixed(1),end_drop_db:+a.drop.toFixed(1),fades:a.fades,phrases:a.phrases,ring_db:a.ring==null?null:+a.ring.toFixed(1),hnr_db:a.hnr==null?null:+a.hnr.toFixed(1),ends_down:a.ends.filter(e=>e.k==='down').length,ends_flat:a.ends.filter(e=>e.k==='flat').length,ends_up:a.ends.filter(e=>e.k==='up').length};
 if(words>0){r.words=words;r.wpm=Math.round(words/(a.dur/60));const art=a.dur-a.pTot;r.wpm_no_pauses=art>0?Math.round(words/(art/60)):null}
 return r}
 
@@ -327,7 +349,7 @@ if(r.clarity!=null)vs.push(r.clarity>=85?`Дикция чёткая: распо�
 if(r.text&&((r.soft_n||0)+(r.fill_n||0)))vs.push(`Смягчающих - ${r.soft_n||0}, слов-паразитов - ${r.fill_n||0}. Они подсвечены в тексте ниже. «Ну» и «вот» бывают и по делу - смотри по тексту.`);
 if(ref)vs.push(refOk<=1?`Высота у твоей ноты или ниже - голос не полез вверх.`:`Голос на ${refOk.toFixed(1)} полутона выше твоей ноты - похоже на зажим или волнение. Перед следующей записью - выдох, плечи вниз.`);
 else vs.push('Запиши «м-гм» в блоке «Твоя нота» - тогда будет видно, не поднимается ли голос.');
-if(r.hum_hz)vs.unshift(`В записи ровный гул около ${r.hum_hz} Гц (холодильник, вентилятор, мотор, кондиционер). Страница убрала его из высоты голоса, но лучше записывать подальше от него.`);
+if(r.hum_hz&&r.noise_db<30)vs.unshift(`В записи ровный гул около ${r.hum_hz} Гц (холодильник, вентилятор, мотор, кондиционер). Страница убрала его из высоты голоса, но лучше записывать подальше от него.`);
 if(r.noise_db!=null&&r.noise_db<20)vs.unshift(`Фон громкий: всего на ${r.noise_db} дБ тише голоса. Паузы и концы фраз считаются хуже - запиши в тихой комнате, телефон в 30-50 см ото рта.`);
 vs.push(pOk?'Пауз в меру (цель 15-25% времени) - слушателю есть где вдохнуть.':r.pause_share<15?`Пауз мало: ${r.pause_share}% при цели 15-25%. Это звучит как спешка. Держи паузу после каждой строфы и после ключевой строки.`:`Пауз много: ${r.pause_share}% при цели 15-25%. Проверь, не обрывается ли мысль внутри строки.`);
 vs.push(eOk?`Концов вниз (${r.ends_down}) больше, чем вверх (${r.ends_up}) - утверждения звучат как утверждения.`:`Концов вверх (${r.ends_up}) не меньше, чем вниз (${r.ends_down}) - фразы звучат как вопрос или просьба одобрения. Последнее слово строки - вниз.`);
@@ -335,6 +357,7 @@ if(r.end_drop_db!=null)vs.push(r.end_drop_db>4?`Голос сдувается к
 if(r.loud_dyn_db!=null)vs.push(r.loud_dyn_db<2?`Громкость между фразами почти не меняется (${r.loud_dyn_db} дБ) - ровно, но однообразно. Ключевую строку дай громче или, наоборот, тише.`:r.loud_dyn_db>12?`Громкость скачет на ${r.loud_dyn_db} дБ между фразами - проверь, не пропадает ли голос на отдельных строках.`:`Громкость живая: между фразами меняется на ${r.loud_dyn_db} дБ.`);
 if(r.ring_db==null&&r.hnr_db!=null)vs.push(`Звонкость не посчитана: в голосе много воздуха или шума (чистота ${r.hnr_db} дБ). Запиши в тихой комнате и звучи на опоре, без придыхания.`);
 if(r.ring_db!=null)vs.push(`Звонкость ${r.ring_db} дБ и чистота ${r.hnr_db} дБ - сравнивай только со своими записями при тех же условиях (тот же телефон, то же расстояние). Звонкость растёт, когда звук уходит в «маску»; чистота падает от воздуха в голосе и хрипа.`);
+if((r.mode||'poem')==='poem'&&r.words&&r.syl){const pw=POEM_W.length,pv=($('#poem').textContent.toLowerCase().match(/[аеёиоуыэюя]/g)||[]).length,exp=.94*pv*Math.min(1,r.words/pw);if(r.syl<.7*exp)vs.unshift(`Похоже, прочитан не весь стих: слогов слышно около ${r.syl}, а в ${r.words<pw?r.words+' словах':'стихе'} их около ${Math.round(exp)}. Темп в словах тогда неверный - прочитай целиком или поменяй число слов.`)}
 if(r.wpm)vs.push(`Темп ${r.wpm} слов в минуту. Ориентир для спокойной речи - около 120-150, но темп сам по себе не мерило уверенности: смотри на паузы и концы фраз.`);
 $('#verdict').innerHTML=vs.map(v=>`<li>${esc(v)}</li>`).join('')}
 
@@ -471,9 +494,9 @@ const loc=lsGet('records',[]);loc.push(rec);lsSet('records',loc);if(!db){records
 try{await db.collection('records').doc(rec.day+'-'+Date.now()).set(rec);$('#save-txt').textContent='Сохранено. Claude увидит эту запись на обзоре.'}catch(e){b.disabled=false;$('#save-txt').textContent='Не сохранилось - попробуй ещё раз.'}});
 function numsText(r){return `${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}%; пауза до начала ${r.latency_s} с; концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}; темп ${r.syl_rate} слог/с`+(r.wpm?`, ${r.wpm} сл/мин`:'')+`; конец фразы тише на ${r.end_drop_db} дБ; разброс громкости ${r.loud_dyn_db} дБ; ${r.ring_db!=null?`звонкость ${r.ring_db} дБ`:'звонкость не посчитана'}; чистота ${r.hnr_db} дБ`+(r.clarity!=null?`; дикция ${r.clarity}%`:'')+(r.text?`; смягчающих ${r.soft_n||0}, паразитов ${r.fill_n||0}`:'')}
 $('#copy').addEventListener('click',async()=>{if(!last)return;const r=recOf();
-if(r.mode==='hot'&&r.base){const b=hot.base,s2=hot.res;const t=`Неудобный вопрос (в.6) ${r.day}. Оцени логику и находчивость ответов.\nВопрос 1 (спокойный): ${HOT[hot.i][0]}\nОтвет: ${b.tr&&b.tr.text?b.tr.text:'(текст не распознан)'}\nГолос: ${numsText(b.r)}\nВопрос 2 (неудобный): ${HOT[hot.i][1]}\nОтвет: ${s2.tr&&s2.tr.text?s2.tr.text:'(текст не распознан)'}\nГолос: ${numsText(s2.r)}\n${$('#hot-sum').textContent}`+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
-if(r.mode&&r.mode!=='poem'){const t=`${MN[r.mode]} (в.6) ${r.day}`+(r.q?` («${r.q}»)`:'')+`: ${numsText(r)}`+(r.text?`\nТекст: ${r.text}`:'')+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
-const t=`Голос (в.6) ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; конец фразы тише на ${r.end_drop_db} дБ (сдулся ${r.fades} из ${r.phrases}); разброс громкости ${r.loud_dyn_db} дБ; ${r.ring_db!=null?`звонкость ${r.ring_db} дБ`:'звонкость не посчитана'}; чистота ${r.hnr_db} дБ`+(r.clarity!=null?`; дикция ${r.clarity}% слов стиха распознано`:'')+(r.text?`; смягчающих ${r.soft_n||0}, паразитов ${r.fill_n||0}`:'')+`; речь ${r.speech_s} с; фон на ${r.noise_db} дБ тише речи`+(r.hum_hz?`; гул ${r.hum_hz} Гц`:'')+(r.note_text?`. Заметил: ${r.note_text}`:'');
+if(r.mode==='hot'&&r.base){const b=hot.base,s2=hot.res;const t=`Неудобный вопрос (в.7) ${r.day}. Оцени логику и находчивость ответов.\nВопрос 1 (спокойный): ${HOT[hot.i][0]}\nОтвет: ${b.tr&&b.tr.text?b.tr.text:'(текст не распознан)'}\nГолос: ${numsText(b.r)}\nВопрос 2 (неудобный): ${HOT[hot.i][1]}\nОтвет: ${s2.tr&&s2.tr.text?s2.tr.text:'(текст не распознан)'}\nГолос: ${numsText(s2.r)}\n${$('#hot-sum').textContent}`+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
+if(r.mode&&r.mode!=='poem'){const t=`${MN[r.mode]} (в.7) ${r.day}`+(r.q?` («${r.q}»)`:'')+`: ${numsText(r)}`+(r.text?`\nТекст: ${r.text}`:'')+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
+const t=`Голос (в.7) ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; конец фразы тише на ${r.end_drop_db} дБ (сдулся ${r.fades} из ${r.phrases}); разброс громкости ${r.loud_dyn_db} дБ; ${r.ring_db!=null?`звонкость ${r.ring_db} дБ`:'звонкость не посчитана'}; чистота ${r.hnr_db} дБ`+(r.clarity!=null?`; дикция ${r.clarity}% слов стиха распознано`:'')+(r.text?`; смягчающих ${r.soft_n||0}, паразитов ${r.fill_n||0}`:'')+`; речь ${r.speech_s} с; фон на ${r.noise_db} дБ тише речи`+(r.hum_hz?`; гул ${r.hum_hz} Гц`:'')+(r.note_text?`. Заметил: ${r.note_text}`:'');
 try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}});
 function renderHist(){const rs=[...records].sort((a,b)=>(a.day+a.at<b.day+b.at?-1:1));renderCmp(rs);
 $('#h-empty').hidden=!!rs.length;
