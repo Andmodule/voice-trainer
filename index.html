@@ -144,7 +144,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;dis
 <p class="row" style="margin-top:0"><label for="r-date">Дата</label><input id="r-date" type="date"></p>
 <label for="r-note">Что заметил сам</label>
 <textarea id="r-note" placeholder="Где сбился, где торопился, что почувствовал"></textarea>
-<p class="row"><button class="btn" id="save">Сохранить в историю</button><button class="btn o" id="copy" type="button">Скопировать для Claude</button><span id="save-txt" class="muted"></span></p>
+<p class="row"><button class="btn" id="save">Сохранить в историю</button><button class="btn o" id="copy" type="button">Скопировать для Claude</button><a class="btn o" id="dl" download>Скачать запись</a><span id="save-txt" class="muted"></span></p>
 </div>
 </div>
 </section>
@@ -214,7 +214,7 @@ const hop=sr/100,W=240,tMin=Math.floor(sr/350),tMax=Math.ceil(sr/60),win=W+tMax;
 const n=Math.max(0,Math.floor((x.length-win)/hop));
 const db_=new Float32Array(n),f0=new Float32Array(n),t=new Float32Array(n);
 for(let i=0;i<n;i++){let s=0;const o=i*hop;for(let j=0;j<win;j++){const v=x[o+j];s+=v*v}db_[i]=10*Math.log10(s/win+1e-12);t[i]=(o+win/2)/sr}
-const loud=pct(Array.from(db_),.95);const speech=Array.from(db_,d=>d>loud-25);
+const dbA=Array.from(db_),loud=pct(dbA,.95),floor=pct(dbA,.1),thr=Math.max(loud-25,floor+.4*(loud-floor));
 const d=new Float32Array(tMax+1);
 for(let i=0;i<n;i++){if(db_[i]<loud-30)continue;const o=i*hop;
 for(let tau=1;tau<=tMax;tau++){let s=0;for(let j=0;j<W;j++){const v=x[o+j]-x[o+j+tau];s+=v*v}d[tau]=s}
@@ -224,6 +224,8 @@ for(let tau=tMin;tau<=tMax;tau++){if(c[tau]<.15){while(tau+1<=tMax&&c[tau+1]<c[t
 if(best<0)continue;
 let tb=best;if(best>tMin&&best<tMax){const a=c[best-1],b=c[best],e=c[best+1],den=a-2*b+e;if(den)tb=best+.5*(a-e)/den}
 f0[i]=sr/tb}
+// пауза: тихо, либо без голоса и заметно тише речи (дыхание, фон)
+const speech=Array.from(db_,(d,i)=>!(d<thr||(!f0[i]&&d<loud-12)));
 // сглаживание и октавные ошибки
 const v=Array.from(f0).filter(z=>z>0);if(v.length<20)throw new Error('Слишком мало голоса в записи - высоту не посчитать.');
 const m0=med(v);
@@ -240,11 +242,11 @@ const ends=[];
 for(const[a,b]of segs){const ii=[];for(let i=0;i<n;i++)if(t[i]>=a&&t[i]<=b&&sm[i]>0)ii.push(i);if(ii.length<15)continue;
 const lt=t[ii[ii.length-1]],tail=ii.filter(i=>t[i]>=lt-.35).map(i=>sm[i]);if(tail.length<5)continue;
 const dd=12*Math.log2(med(tail)/med(ii.map(i=>sm[i])));ends.push({t:lt,hz:med(tail),k:dd<-1?'down':dd>1?'up':'flat'})}
-return{t,f0:sm,t0,t1,dur,pauses,pTot,median:m,range:12*Math.log2(p90/p10),ends}}
+return{t,f0:sm,t0,t1,dur,pauses,pTot,median:m,range:12*Math.log2(p90/p10),ends,noise:Math.round(loud-floor)}}
 
 function metrics(a,words){
 const r={speech_s:+a.dur.toFixed(1),median_hz:Math.round(a.median),note:noteName(a.median),range_st:+a.range.toFixed(1),pauses:a.pauses.length,pause_share:Math.round(100*a.pTot/a.dur),pause_avg_s:a.pauses.length?+(a.pTot/a.pauses.length).toFixed(2):0,
-ends_down:a.ends.filter(e=>e.k==='down').length,ends_flat:a.ends.filter(e=>e.k==='flat').length,ends_up:a.ends.filter(e=>e.k==='up').length};
+noise_db:a.noise,ends_down:a.ends.filter(e=>e.k==='down').length,ends_flat:a.ends.filter(e=>e.k==='flat').length,ends_up:a.ends.filter(e=>e.k==='up').length};
 if(words>0){r.words=words;r.wpm=Math.round(words/(a.dur/60));const art=a.dur-a.pTot;r.wpm_no_pauses=art>0?Math.round(words/(art/60)):null}
 return r}
 
@@ -260,6 +262,7 @@ if(r.wpm)h+=f(r.wpm,`слов в минуту, без пауз ${r.wpm_no_pauses
 $('#figs').innerHTML=h;
 if(ref)vs.push(refOk<=1?`Высота у твоей ноты или ниже - голос не полез вверх.`:`Голос на ${refOk.toFixed(1)} полутона выше твоей ноты - похоже на зажим или волнение. Перед следующей записью - выдох, плечи вниз.`);
 else vs.push('Запиши «м-гм» в блоке «Твоя нота» - тогда будет видно, не поднимается ли голос.');
+if(r.noise_db!=null&&r.noise_db<20)vs.unshift(`Фон громкий: всего на ${r.noise_db} дБ тише голоса. Паузы и концы фраз считаются хуже - запиши в тихой комнате, телефон в 30-50 см ото рта.`);
 vs.push(pOk?'Пауз в меру (цель 15-25% времени) - слушателю есть где вдохнуть.':r.pause_share<15?`Пауз мало: ${r.pause_share}% при цели 15-25%. Это звучит как спешка. Держи паузу после каждой строфы и после ключевой строки.`:`Пауз много: ${r.pause_share}% при цели 15-25%. Проверь, не обрывается ли мысль внутри строки.`);
 vs.push(eOk?`Концов вниз (${r.ends_down}) больше, чем вверх (${r.ends_up}) - утверждения звучат как утверждения.`:`Концов вверх (${r.ends_up}) не меньше, чем вниз (${r.ends_down}) - фразы звучат как вопрос или просьба одобрения. Последнее слово строки - вниз.`);
 if(r.wpm)vs.push(`Темп ${r.wpm} слов в минуту. Ориентир для спокойной речи - около 120-150, но темп сам по себе не мерило уверенности: смотри на паузы и концы фраз.`);
@@ -294,7 +297,7 @@ lsSet('ref',ref);if(db)db.doc('settings/ref').set(ref).catch(()=>{});if(last){fi
 const words=+$('#words').value||0;const r=metrics(a,words);r.file=file.name||'запись';
 last={a,r};$('#result').hidden=false;$('#r-date').value=today();$('#r-note').value='';$('#save-txt').textContent='';$('#save').disabled=false;
 $('#r-title').textContent=`Разбор: ${r.speech_s} с речи`;figs(r);
-const p=$('#player');try{if(p.src)URL.revokeObjectURL(p.src)}catch(e){}p.src=URL.createObjectURL(file);
+const p=$('#player');try{if(p.src)URL.revokeObjectURL(p.src)}catch(e){}p.src=URL.createObjectURL(file);const dl=$('#dl');dl.href=p.src;dl.download=file.name||'zapis.webm';dl.hidden=!!window.claude;
 status('');draw();$('#result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 catch(e){status(e&&e.message&&/голос|речи/.test(e.message)?e.message:'Не получилось прочитать эту запись. Попробуй другой формат: mp3, m4a или wav.')}}
 $('#f-pick').addEventListener('change',e=>{onFile(e.target.files[0],false);e.target.value=''});
@@ -307,7 +310,7 @@ $('#save').addEventListener('click',async()=>{if(!last)return;const b=$('#save')
 const loc=lsGet('records',[]);loc.push(rec);lsSet('records',loc);if(!db){records=loc;$('#save-txt').textContent='Сохранено в этом браузере. Чтобы я увидел - «Скопировать для Claude» и вставь в чат.';return}
 try{await db.collection('records').doc(rec.day+'-'+Date.now()).set(rec);$('#save-txt').textContent='Сохранено. Claude увидит эту запись на обзоре.'}catch(e){b.disabled=false;$('#save-txt').textContent='Не сохранилось - попробуй ещё раз.'}});
 $('#copy').addEventListener('click',async()=>{if(!last)return;const r=recOf();
-const t=`Голос ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; речь ${r.speech_s} с`+(r.note_text?`. Заметил: ${r.note_text}`:'');
+const t=`Голос ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; речь ${r.speech_s} с; фон на ${r.noise_db} дБ тише речи`+(r.note_text?`. Заметил: ${r.note_text}`:'');
 try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}});
 let mr=null,chunks=[],timer=null;
 async function micToggle(isRef){const btn=$(isRef?'#mic-ref':'#mic'),lab=btn.querySelector('span');
