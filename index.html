@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Голос</title>
+<meta name="claude:search" content="Тренажёр голоса: запись чтения вслух разбирается прямо на странице - высота голоса и нота, диапазон, паузы, куда идут концы фраз, темп в словах в минуту. График высоты с паузами и стрелками концов фраз, история замеров по неделям и ежедневная разминка голоса с отметками. Запись прямо с микрофона или из файла. Похоже на дневник постановки голоса или анализатор речи.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e6f4ec);--mut:light-dark(#4d5a53,#9db8a9);--em:light-dark(#00a86b,#19c886);--emi:light-dark(#ffffff,#04140d);--pk:light-dark(#ffd6e0,#4a2430);--line:light-dark(#d9e3dd,#1d3a2c);--card:light-dark(#f4faf7,#0a2118)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--em);color:var(--emi);padding:22px 16px 0}
+.w{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:6px 0 14px;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:600;border:0;background:transparent;color:inherit;padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px 16px 48px}
+h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
+h2:first-child{margin-top:0}
+.muted{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--em);background:var(--em);color:var(--emi);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.o{background:transparent;color:var(--ink)}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.live{background:light-dark(#e2557a,#ff8aa8);border-color:light-dark(#e2557a,#ff8aa8);color:#fff}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+input[type=number],input[type=date],textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:70px}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.split>div+div{order:-1}}
+.poem{background:var(--pk);border-radius:14px;padding:16px 18px;white-space:pre-line;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.fig{background:var(--card);border-radius:12px;padding:12px}
+.fig b{display:block;font-size:28px;line-height:1.1;font-weight:800}
+.fig span{font-size:14px;color:var(--mut)}
+.fig.ok{box-shadow:inset 0 0 0 2px var(--em)}
+.fig.no{box-shadow:inset 0 0 0 2px light-dark(#e2557a,#ff8aa8)}
+svg{display:block;width:100%}
+.chart{height:280px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+ul.v{padding-left:20px;margin:8px 0}ul.v li{margin:4px 0}
+.status{padding:12px 14px;border-radius:12px;background:var(--card);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .t div{height:100%;background:var(--em)}
+.ex{display:grid;grid-template-columns:3.5em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ex b{font-size:20px}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.days span{width:34px;height:34px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:13px}
+.days span.on{background:var(--em);color:var(--emi);font-weight:600}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="w">
+<h1>Голос</h1>
+<p>Прочитай стих вслух - страница покажет, как звучит голос: высоту, паузы и куда идут концы фраз.</p>
+<nav role="tablist">
+<button role="tab" data-v="rec" aria-selected="true">Запись</button>
+<button role="tab" data-v="hist" aria-selected="false">История</button>
+<button role="tab" data-v="warm" aria-selected="false">Разминка</button>
+</nav>
+</div></header>
+
+<main class="w">
+<section id="v-rec">
+<div class="split">
+<div>
+<h2>Текст для чтения</h2>
+<div class="poem" id="poem">Пишу, стираю, вновь пишу -
+Ищу одну строку живую,
+Ту, за которую рискую
+Сказать всё то, о чём молчу.
+
+Пишу о том, что не прислал:
+Как в телефоне - «Я скучаю» -
+Набрал, подумал… и стираю,
+И снова «Как дела?» писал.
+
+Пишу как будто про чужое -
+А люди слышат, люди знают,
+Кивают - будто вспоминают
+Своё, похожее, другое.
+
+Кому-то - просто ерунда.
+А кто-то молча улыбнётся -
+И значит, строчка доберётся
+До тех, кто ждал её года.
+
+А если ты сейчас со мной
+Хоть на минуту замолчала -
+Я всё перепишу сначала,
+Уже не молча - а с тобой.</div>
+<details><summary>Читаю другой текст</summary>
+<p class="row"><label for="words">Слов в тексте</label><input id="words" type="number" min="0" inputmode="numeric" value="93" style="width:7em"></p>
+<p class="muted">Для стиха - 93. Поставь 0, если считать темп не нужно.</p>
+</details>
+</div>
+<div>
+<h2>Запиши</h2>
+<p class="muted" id="rec-hint">Нажми «Запись», прочитай стих, нажми «Стоп» - разбор появится ниже. Можно выбрать готовый файл: mp3, m4a, wav, ogg.</p>
+<div class="row">
+<button class="btn" id="mic" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2z"/></svg><span>Запись</span></button>
+<label class="btn o" for="f-pick">Выбрать файл</label>
+<input id="f-pick" type="file" accept="audio/*,video/*">
+</div>
+<h2>Твоя нота</h2>
+<p class="muted">Скажи «м-гм» с закрытым ртом, как когда соглашаешься, 2-3 раза. Это твоя удобная высота - с ней сравнивается каждая запись.</p>
+<div class="row">
+<button class="btn o" id="mic-ref" type="button"><span>Записать «м-гм»</span></button>
+<label class="btn o" for="f-ref">Файл</label>
+<input id="f-ref" type="file" accept="audio/*">
+<span id="ref-txt" class="muted">Не записана</span>
+</div>
+</div>
+</div>
+
+<div id="status" class="status" hidden></div>
+
+<div id="result" hidden>
+<h2 id="r-title">Разбор</h2>
+<div class="figs" id="figs"></div>
+<div class="card">
+<svg class="chart" id="chart" role="img" aria-label="График высоты голоса по времени"></svg>
+<div class="lg"><span><i style="background:var(--em)"></i>высота голоса</span><span><i style="background:var(--pk)"></i>паузы</span><span>▼ конец вниз · ▲ конец вверх · ● ровно</span><span><i style="background:none;border-top:2px dashed var(--ink);height:0"></i>твоя нота</span></div>
+</div>
+<ul class="v" id="verdict"></ul>
+<audio id="player" controls style="width:100%;margin:10px 0"></audio>
+<div class="card">
+<p class="row" style="margin-top:0"><label for="r-date">Дата</label><input id="r-date" type="date"></p>
+<label for="r-note">Что заметил сам</label>
+<textarea id="r-note" placeholder="Где сбился, где торопился, что почувствовал"></textarea>
+<p class="row"><button class="btn" id="save">Сохранить в историю</button><button class="btn o" id="copy" type="button">Скопировать для Claude</button><span id="save-txt" class="muted"></span></p>
+</div>
+</div>
+</section>
+
+<section id="v-hist" hidden>
+<h2>Как меняется голос</h2>
+<p class="muted" id="h-empty">Записей пока нет. Первая - после чтения стиха.</p>
+<div id="h-bars" class="bars"></div>
+<h2>Все записи</h2>
+<div class="scroll"><table class="stack" id="h-table"><thead><tr><th>Дата</th><th>Нота</th><th>Диапазон</th><th>Паузы</th><th>Концы ▼ / ● / ▲</th><th>Темп</th><th>Заметка</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-warm" hidden>
+<h2>Разминка, 12-15 минут</h2>
+<p class="muted">Каждый день, утром или перед важным разговором. Дыхание - первым: оно опускает голос само.</p>
+<div id="ex"></div>
+<p class="row" style="margin-top:16px"><button class="btn" id="warm-done">Сделал разминку сегодня</button><span id="warm-txt" class="muted"></span></p>
+<h2>Последние 14 дней</h2>
+<div class="days" id="days"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const nowS=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const NOTES=['до','до#','ре','ре#','ми','фа','фа#','соль','соль#','ля','ля#','си'];
+const midi=hz=>69+12*Math.log2(hz/440);
+const noteName=hz=>{const n=Math.round(midi(hz));return NOTES[((n%12)+12)%12]+(Math.floor(n/12)-1)};
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);if(!s.length)return NaN;const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+const med=a=>pct(a,.5);
+
+const EX=[
+['2 мин','Дыхание','Рука на животе. Вдох носом - живот вперёд, плечи стоят. Выдох на «с-с-с» 20-30 секунд, ровно.'],
+['2 мин','Зевок со вздохом','Зевнуть с открытым горлом, на выдохе «ха-а» сверху вниз. Горло свободное, без нажима.'],
+['2 мин','«Ммм» с ладонью','Ладонь на груди, потом на лице, потом на стене. Ищи вибрацию в ладони.'],
+['2 мин','Губы «тррр»','Как мотор, скольжением вверх и вниз. Губы вибрируют без усилия.'],
+['2 мин','Ми-мэ-мо-ма-му-мы','Рот на «ми» - на палец, дальше - на два. Широкая улыбка, каждый слог отдельно.'],
+['2 мин','Три расстояния','Выдохи «пистолетиком» и счёт до 10: рядом, середина комнаты, стена. Голос долетает, горло не болит.'],
+['3 мин','Фразы с жестом','«Где деньги?», «Коня мне!», «Встань и выйди за дверь». Жест раньше слова, после фразы воздух не выпускать.']];
+$('#ex').innerHTML=EX.map(e=>`<div class="ex"><b>${e[0].split(' ')[0]}</b><div><strong>${e[1]}</strong><br><span class="muted">${e[2]}</span></div></div>`).join('');
+
+const lsGet=(k,d)=>{try{const v=localStorage.getItem('golos-'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem('golos-'+k,JSON.stringify(v))}catch(e){}};
+let db=null,records=lsGet('records',[]),warms=lsGet('warms',{}),ref=lsGet('ref',null),last=null;
+if(ref)setTimeout(()=>{const e=document.getElementById('ref-txt');if(e)e.textContent=`${ref.note}, ${ref.hz} Гц (${ref.day})`},0);
+
+function setView(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['rec','hist','warm'].forEach(k=>$('#v-'+k).hidden=k!==v);if(v==='hist')renderHist();if(v==='warm')renderWarm()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+
+function status(t){const s=$('#status');s.hidden=!t;s.textContent=t||''}
+
+async function decode(file){
+const buf=await file.arrayBuffer();
+const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+let dec;try{dec=await ac.decodeAudioData(buf.slice(0))}finally{try{ac.close()}catch(e){}}
+const sr=8000,len=Math.max(1,Math.ceil(dec.duration*sr));
+const oc=new OfflineAudioContext(1,len,sr);const src=oc.createBufferSource();src.buffer=dec;src.connect(oc.destination);src.start();
+const r=await oc.startRendering();return{x:r.getChannelData(0),sr}}
+
+function analyse(x,sr){
+const hop=sr/100,W=240,tMin=Math.floor(sr/350),tMax=Math.ceil(sr/60),win=W+tMax;
+const n=Math.max(0,Math.floor((x.length-win)/hop));
+const db_=new Float32Array(n),f0=new Float32Array(n),t=new Float32Array(n);
+for(let i=0;i<n;i++){let s=0;const o=i*hop;for(let j=0;j<win;j++){const v=x[o+j];s+=v*v}db_[i]=10*Math.log10(s/win+1e-12);t[i]=(o+win/2)/sr}
+const loud=pct(Array.from(db_),.95);const speech=Array.from(db_,d=>d>loud-25);
+const d=new Float32Array(tMax+1);
+for(let i=0;i<n;i++){if(db_[i]<loud-30)continue;const o=i*hop;
+for(let tau=1;tau<=tMax;tau++){let s=0;for(let j=0;j<W;j++){const v=x[o+j]-x[o+j+tau];s+=v*v}d[tau]=s}
+let run=0,best=-1;const c=new Float32Array(tMax+1);c[0]=1;
+for(let tau=1;tau<=tMax;tau++){run+=d[tau];c[tau]=run>0?d[tau]*tau/run:1}
+for(let tau=tMin;tau<=tMax;tau++){if(c[tau]<.15){while(tau+1<=tMax&&c[tau+1]<c[tau])tau++;best=tau;break}}
+if(best<0)continue;
+let tb=best;if(best>tMin&&best<tMax){const a=c[best-1],b=c[best],e=c[best+1],den=a-2*b+e;if(den)tb=best+.5*(a-e)/den}
+f0[i]=sr/tb}
+// сглаживание и октавные ошибки
+const v=Array.from(f0).filter(z=>z>0);if(v.length<20)throw new Error('Слишком мало голоса в записи - высоту не посчитать.');
+const m0=med(v);
+for(let i=0;i<n;i++){if(!f0[i])continue;if(f0[i]>1.8*m0)f0[i]/=2;else if(f0[i]<.56*m0)f0[i]*=2}
+const sm=new Float32Array(n);for(let i=0;i<n;i++){if(!f0[i])continue;const w=[];for(let k=-2;k<=2;k++){const z=f0[i+k];if(z>0)w.push(z)}sm[i]=med(w)}
+const idx=speech.reduce((a,s,i)=>(s&&a.push(i),a),[]);if(!idx.length)throw new Error('В записи не слышно речи.');
+const i0=idx[0],i1=idx[idx.length-1],t0=t[i0],t1=t[i1],dur=t1-t0;
+const pauses=[];let st=null;
+for(let i=i0;i<=i1+1;i++){const sil=i<=i1&&!speech[i];if(sil&&st===null)st=i;else if(!sil&&st!==null){if((i-st)*.01>=.25)pauses.push([t[st],t[i-1]+.01]);st=null}}
+const pTot=pauses.reduce((a,p)=>a+p[1]-p[0],0);
+const voiced=Array.from(sm).filter(z=>z>0);const m=med(voiced),p10=pct(voiced,.1),p90=pct(voiced,.9);
+const bounds=[t0,...pauses.flat(),t1];const segs=[];for(let k=0;k<bounds.length;k+=2)segs.push([bounds[k],bounds[k+1]]);
+const ends=[];
+for(const[a,b]of segs){const ii=[];for(let i=0;i<n;i++)if(t[i]>=a&&t[i]<=b&&sm[i]>0)ii.push(i);if(ii.length<15)continue;
+const lt=t[ii[ii.length-1]],tail=ii.filter(i=>t[i]>=lt-.35).map(i=>sm[i]);if(tail.length<5)continue;
+const dd=12*Math.log2(med(tail)/med(ii.map(i=>sm[i])));ends.push({t:lt,hz:med(tail),k:dd<-1?'down':dd>1?'up':'flat'})}
+return{t,f0:sm,t0,t1,dur,pauses,pTot,median:m,range:12*Math.log2(p90/p10),ends}}
+
+function metrics(a,words){
+const r={speech_s:+a.dur.toFixed(1),median_hz:Math.round(a.median),note:noteName(a.median),range_st:+a.range.toFixed(1),pauses:a.pauses.length,pause_share:Math.round(100*a.pTot/a.dur),pause_avg_s:a.pauses.length?+(a.pTot/a.pauses.length).toFixed(2):0,
+ends_down:a.ends.filter(e=>e.k==='down').length,ends_flat:a.ends.filter(e=>e.k==='flat').length,ends_up:a.ends.filter(e=>e.k==='up').length};
+if(words>0){r.words=words;r.wpm=Math.round(words/(a.dur/60));const art=a.dur-a.pTot;r.wpm_no_pauses=art>0?Math.round(words/(art/60)):null}
+return r}
+
+function figs(r){
+const vs=[];const f=(val,lab,cls)=>`<div class="fig ${cls||''}"><b>${esc(val)}</b><span>${esc(lab)}</span></div>`;
+let h='';
+const refOk=ref?12*Math.log2(r.median_hz/ref.hz):null;
+h+=f(r.note,`высота, ${r.median_hz} Гц`+(ref?`, ${refOk>=0?'+':''}${refOk.toFixed(1)} пт к твоей ноте`:''),ref?(refOk<=1?'ok':'no'):'');
+h+=f(r.range_st+' пт','диапазон: живость голоса');
+const pOk=r.pause_share>=15&&r.pause_share<=25;h+=f(r.pause_share+'%',`паузы: ${r.pauses}, в среднем ${r.pause_avg_s} с`,pOk?'ok':'no');
+const eOk=r.ends_down>r.ends_up;h+=f(`${r.ends_down} / ${r.ends_flat} / ${r.ends_up}`,'концы фраз ▼ / ● / ▲',eOk?'ok':'no');
+if(r.wpm)h+=f(r.wpm,`слов в минуту, без пауз ${r.wpm_no_pauses}`);
+$('#figs').innerHTML=h;
+if(ref)vs.push(refOk<=1?`Высота у твоей ноты или ниже - голос не полез вверх.`:`Голос на ${refOk.toFixed(1)} полутона выше твоей ноты - похоже на зажим или волнение. Перед следующей записью - выдох, плечи вниз.`);
+else vs.push('Запиши «м-гм» в блоке «Твоя нота» - тогда будет видно, не поднимается ли голос.');
+vs.push(pOk?'Пауз в меру (цель 15-25% времени) - слушателю есть где вдохнуть.':r.pause_share<15?`Пауз мало: ${r.pause_share}% при цели 15-25%. Это звучит как спешка. Держи паузу после каждой строфы и после ключевой строки.`:`Пауз много: ${r.pause_share}% при цели 15-25%. Проверь, не обрывается ли мысль внутри строки.`);
+vs.push(eOk?`Концов вниз (${r.ends_down}) больше, чем вверх (${r.ends_up}) - утверждения звучат как утверждения.`:`Концов вверх (${r.ends_up}) не меньше, чем вниз (${r.ends_down}) - фразы звучат как вопрос или просьба одобрения. Последнее слово строки - вниз.`);
+if(r.wpm)vs.push(`Темп ${r.wpm} слов в минуту. Ориентир для спокойной речи - около 120-150, но темп сам по себе не мерило уверенности: смотри на паузы и концы фраз.`);
+$('#verdict').innerHTML=vs.map(v=>`<li>${esc(v)}</li>`).join('')}
+
+function draw(){const svg=$('#chart');if(!last||!svg.clientWidth)return;const a=last.a;
+const W=svg.clientWidth,H=280,L=58,R=10,T=14,B=26;
+const x0=Math.max(0,a.t0-.3),x1=a.t1+.3,X=s=>L+(s-x0)/(x1-x0)*(W-L-R);
+const base=ref?ref.hz:a.median,st=hz=>12*Math.log2(hz/base);
+const vals=[];for(let i=0;i<a.t.length;i++)if(a.f0[i]>0)vals.push(st(a.f0[i]));
+let lo=Math.floor(Math.min(pct(vals,.02),0)-2),hi=Math.ceil(Math.max(pct(vals,.98),0)+2);
+const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+let g='';
+for(const[p,q]of a.pauses)g+=`<rect x="${X(p)}" y="${T}" width="${Math.max(1,X(q)-X(p))}" height="${H-T-B}" fill="var(--pk)"/>`;
+const stepN=hi-lo>14?4:2;
+for(let v=Math.ceil(lo/stepN)*stepN;v<=hi;v+=stepN){const hz=base*2**(v/12);g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${noteName(hz)}</text>`}
+const span=x1-x0,tick=span>40?10:span>15?5:2;
+for(let s=Math.ceil(x0/tick)*tick;s<=x1;s+=tick)g+=`<text x="${X(s)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${s} с</text>`;
+if(ref)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+let path='',prev=-9;for(let i=0;i<a.t.length;i++){if(!(a.f0[i]>0))continue;const cmd=(i-prev>3)?'M':'L';path+=`${cmd}${X(a.t[i]).toFixed(1)} ${Y(st(a.f0[i])).toFixed(1)} `;prev=i}
+g+=`<path d="${path}" fill="none" stroke="var(--em)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+for(const e of a.ends){const cx=X(e.t),cy=Y(st(e.hz))-14;g+=e.k==='down'?`<path d="M${cx-6} ${cy-5}L${cx+6} ${cy-5}L${cx} ${cy+5}Z" fill="var(--em)" stroke="var(--ink)" stroke-width="1"/>`:e.k==='up'?`<path d="M${cx-6} ${cy+5}L${cx+6} ${cy+5}L${cx} ${cy-5}Z" fill="var(--pk)" stroke="var(--ink)" stroke-width="1.5"/>`:`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--bg)" stroke="var(--ink)"/>`}
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+const ro=new ResizeObserver(draw);ro.observe($('#chart'));
+
+async function onFile(file,isRef){if(!file)return;
+status('Читаю запись...');
+try{const{x,sr}=await decode(file);status('Считаю высоту и паузы...');await new Promise(r=>setTimeout(r,30));
+const a=analyse(x,sr);
+if(isRef){ref={hz:Math.round(a.median),note:noteName(a.median),day:today()};showRef();status('');
+lsSet('ref',ref);if(db)db.doc('settings/ref').set(ref).catch(()=>{});if(last){figs(last.r);draw()}return}
+const words=+$('#words').value||0;const r=metrics(a,words);r.file=file.name||'запись';
+last={a,r};$('#result').hidden=false;$('#r-date').value=today();$('#r-note').value='';$('#save-txt').textContent='';$('#save').disabled=false;
+$('#r-title').textContent=`Разбор: ${r.speech_s} с речи`;figs(r);
+const p=$('#player');try{if(p.src)URL.revokeObjectURL(p.src)}catch(e){}p.src=URL.createObjectURL(file);
+status('');draw();$('#result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+catch(e){status(e&&e.message&&/голос|речи/.test(e.message)?e.message:'Не получилось прочитать эту запись. Попробуй другой формат: mp3, m4a или wav.')}}
+$('#f-pick').addEventListener('change',e=>{onFile(e.target.files[0],false);e.target.value=''});
+$('#f-ref').addEventListener('change',e=>{onFile(e.target.files[0],true);e.target.value=''});
+
+function showRef(){$('#ref-txt').textContent=ref?`${ref.note}, ${ref.hz} Гц (${ref.day})`:'Не записана'}
+
+function recOf(){const day=$('#r-date').value||today();return{...last.r,day,at:nowS(),note_text:$('#r-note').value.trim(),ref_hz:ref?ref.hz:null}}
+$('#save').addEventListener('click',async()=>{if(!last)return;const b=$('#save');b.disabled=true;const rec=recOf();
+const loc=lsGet('records',[]);loc.push(rec);lsSet('records',loc);if(!db){records=loc;$('#save-txt').textContent='Сохранено в этом браузере. Чтобы я увидел - «Скопировать для Claude» и вставь в чат.';return}
+try{await db.collection('records').doc(rec.day+'-'+Date.now()).set(rec);$('#save-txt').textContent='Сохранено. Claude увидит эту запись на обзоре.'}catch(e){b.disabled=false;$('#save-txt').textContent='Не сохранилось - попробуй ещё раз.'}});
+$('#copy').addEventListener('click',async()=>{if(!last)return;const r=recOf();
+const t=`Голос ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; речь ${r.speech_s} с`+(r.note_text?`. Заметил: ${r.note_text}`:'');
+try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}});
+let mr=null,chunks=[],timer=null;
+async function micToggle(isRef){const btn=$(isRef?'#mic-ref':'#mic'),lab=btn.querySelector('span');
+if(mr){mr.stop();return}
+let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+catch(e){$('#mic').hidden=true;$('#mic-ref').hidden=true;$('#rec-hint').textContent='Микрофон на этой странице недоступен. Запиши в диктофоне телефона и нажми «Выбрать файл».';return}
+chunks=[];mr=new MediaRecorder(stream);const t0=Date.now();const base=lab.textContent;
+mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+mr.onstop=()=>{clearInterval(timer);stream.getTracks().forEach(t=>t.stop());lab.textContent=base;btn.classList.remove('live');const type=mr.mimeType||'audio/webm';mr=null;
+const ext=/mp4/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';onFile(new File(chunks,`zapis-${today()}.${ext}`,{type}),isRef)};
+mr.start();btn.classList.add('live');timer=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);lab.textContent=`Стоп · ${Math.floor(s/60)}:${pad(s%60)}`},250);lab.textContent='Стоп · 0:00'}
+$('#mic').addEventListener('click',()=>{if(mr&&!$('#mic').classList.contains('live'))return;micToggle(false)});
+$('#mic-ref').addEventListener('click',()=>{if(mr&&!$('#mic-ref').classList.contains('live'))return;micToggle(true)});
+
+function renderHist(){const rs=[...records].sort((a,b)=>(a.day+a.at<b.day+b.at?-1:1));
+$('#h-empty').hidden=!!rs.length;
+const last8=rs.slice(-8);
+const M=[['Концы вниз, %',r=>{const s=r.ends_down+r.ends_flat+r.ends_up;return s?Math.round(100*r.ends_down/s):0},100,'%'],['Паузы, %',r=>r.pause_share,40,'%'],['Темп, сл/мин',r=>r.wpm||0,220,''],['Диапазон, пт',r=>r.range_st,24,'']];
+$('#h-bars').innerHTML=rs.length?M.map(([lab,fn,max,u])=>`<div><strong>${lab}</strong>${last8.map(r=>{const v=fn(r);return`<div class="bar"><span>${esc(r.day.slice(5))}</span><div class="t"><div style="width:${Math.min(100,100*v/max)}%"></div></div><span>${esc(v)}${u}</span></div>`}).join('')}</div>`).join(''):'';
+$('#h-table tbody').innerHTML=[...rs].reverse().map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.note)} · ${esc(r.median_hz)} Гц</td><td>${esc(r.range_st)} пт</td><td>${esc(r.pause_share)}% · ${esc(r.pauses)}</td><td>${esc(r.ends_down)} / ${esc(r.ends_flat)} / ${esc(r.ends_up)}</td><td>${r.wpm?esc(r.wpm):''}</td><td>${esc(r.note_text||'')}</td></tr>`).join('')}
+
+function renderWarm(){const d=new Date();let h='';for(let k=13;k>=0;k--){const x=new Date(d);x.setDate(d.getDate()-k);const s=dstr(x);h+=`<span class="${warms[s]?'on':''}" title="${s}">${x.getDate()}</span>`}$('#days').innerHTML=h;
+const done=!!warms[today()];$('#warm-done').disabled=done;$('#warm-txt').textContent=done?'Сегодня отмечено.':''}
+$('#warm-done').addEventListener('click',async()=>{$('#warm-done').disabled=true;const lw=lsGet('warms',{});lw[today()]=1;lsSet('warms',lw);if(!db){warms=lw;renderWarm();return}try{await db.collection('warmups').doc(today()).set({day:today(),at:nowS()})}catch(e){$('#warm-done').disabled=false;$('#warm-txt').textContent='Не сохранилось - попробуй ещё раз.'}});
+
+(async()=>{const C=window.claude;if(!C||!C.use)return;let d=null;try{d=await C.use('db')}catch(e){}if(!d)return;db=d;
+if(last)$('#save').disabled=false;
+db.collection('records').onSnapshot(s=>{records=s.docs.map(x=>x.data());if(!$('#v-hist').hidden)renderHist()},()=>{});
+db.collection('warmups').onSnapshot(s=>{const w={};s.docs.forEach(x=>{w[x.id]=1});warms=w;if(!$('#v-warm').hidden)renderWarm()},()=>{});
+db.doc('settings/ref').onSnapshot(s=>{if(s.exists){ref=s.data();showRef();if(last){figs(last.r);draw()}}},()=>{});
+})();
+}
+</script>
+</body>
+</html>
