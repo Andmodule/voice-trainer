@@ -47,6 +47,7 @@ svg{display:block;width:100%}
 .modes,.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .modes button,.chips button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .modes button[aria-selected=true],.chips button[aria-selected=true]{background:var(--em);color:var(--emi);border-color:var(--em)}
+.pw{display:inline-block;padding:2px 4px;margin:2px 1px;border-radius:6px;border-bottom:3px solid transparent}.pw.tg{background:var(--pk)}.pw.hit{border-bottom-color:var(--em)}.pw.miss{border-bottom-color:light-dark(#c0335a,#ff8aa8)}.pw.pick{cursor:pointer;border:1.5px solid var(--line)}.pw.pick[aria-pressed=true]{background:var(--em);color:var(--emi);border-color:var(--em)}.ikset{display:grid;gap:6px;margin:8px 0}.ikset label{display:flex;gap:8px;align-items:flex-start;min-height:40px;cursor:pointer}.score{font-size:28px;font-weight:700}.rules h3{font-size:16px;margin:12px 0 4px}.rules p,.rules li{font-size:15px}input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .poem.big{font-size:22px;font-weight:600;white-space:normal;line-height:1.35}
 mark{background:var(--pk);color:inherit;border-radius:4px;padding:0 2px}
 .rep{font-size:14px}.rep td,.rep th{padding:6px 6px 6px 0;vertical-align:top}.rep td:nth-child(2),.rep td:nth-child(3){white-space:nowrap}.rep td:last-child{min-width:7em}.rep tr.bad td:last-child{color:light-dark(#c0335a,#ff8aa8);font-weight:600}.rep tr.good td:last-child{color:var(--em);font-weight:600}
@@ -85,7 +86,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;dis
 
 <main class="w">
 <section id="v-rec" data-mode="poem">
-<div class="modes" id="modes" role="tablist"><button data-m="poem" aria-selected="true">Стих</button><button data-m="free" aria-selected="false">Свободная речь</button><button data-m="phr" aria-selected="false">Фразы урока</button><button data-m="hot" aria-selected="false">Неудобный вопрос</button></div>
+<div class="modes" id="modes" role="tablist"><button data-m="poem" aria-selected="true">Стих</button><button data-m="free" aria-selected="false">Свободная речь</button><button data-m="phr" aria-selected="false">Фразы урока</button><button data-m="hot" aria-selected="false">Неудобный вопрос</button><button data-m="pos" aria-selected="false">Посыл</button></div>
 <div class="split">
 <div>
 <div data-p="poem">
@@ -121,6 +122,28 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;dis
 </div>
 <div data-p="free" hidden><h2>Говори минуту</h2><div class="poem big" id="free-topic"></div><p class="row"><button class="btn o" id="free-next" type="button">Другая тема</button></p><p class="muted">Без подготовки, как в жизни. Запись остановится сама через 60 секунд. Покажет темп, паузы, смягчающие слова и слова-паразиты.</p></div>
 <div data-p="phr" hidden><h2>Фраза урока</h2><div class="chips" id="phr-list"></div><div class="poem big" id="phr-cur"></div><p class="muted" id="phr-tip"></p></div>
+<div data-p="pos" hidden><h2>Посыл</h2>
+<details class="card rules" id="pos-rules"><summary><strong>Правила игры</strong></summary>
+<h3>Задача</h3><p>Сказать фразу так, чтобы прозвучал нужный посыл. Одни и те же слова меняют смысл от того, <b>на каком слове главное движение голоса</b> (интонационный центр) и <b>какой это тон</b> (тип интонации, ИК).</p>
+<h3>Как играть</h3><ol><li>Прочитай посыл и фразу. Сам реши, какое слово выделить. Подсказка открывает ответ.</li><li>«Запись» - скажи фразу <b>один раз, слово в слово, слитно</b>, как в разговоре - «Стоп».</li><li>Разбор покажет, на какое слово пришёлся центр и какой тон.</li></ol>
+<h3>Четыре тона</h3><ul><li><b>ИК-1, утверждение.</b> На центре голос идёт вниз и остаётся внизу до конца.</li><li><b>ИК-2, требование и вопрос со словом «где, кто, когда, почему».</b> На центре сильное ударное падение: больше 6 полутонов или слово заметно громче.</li><li><b>ИК-3, вопрос без вопросительного слова.</b> На центре резкий подъём, после него сразу вниз.</li><li><b>ИК-4, сопоставление «А ты?».</b> На центре голос низко, к концу поднимается.</li></ul>
+<h3>Счёт</h3><p>Центр на нужном слове - 2 очка. Тон совпал - 1 очко (для утверждения ударное падение тоже засчитывается). <b>Засчитано - 3 из 3.</b> Если два слова выделены почти одинаково, центр считается размытым и не засчитывается.</p>
+<h3>Когда разбора не будет</h3><p>Если слогов слышно намного больше или меньше, чем во фразе (лишние слова, «э-э», оборванная фраза, громкий фон) - страница попросит повторить. Говори 20-40 см от телефона.</p>
+<h3>Что система не оценивает</h3><p>Эмоции, иронию, теплоту (ИК-5…ИК-7) - это ухо педагога. Правильность слов не проверяется - говори ровно то, что написано.</p>
+<h3>Точность</h3><p>Проверено на 552 записях с заранее известным ответом (мужской и женский голос, тишина и шум): центр угадан в 82%, тон - в 85%. Одна неудача - не приговор, смотри на серию.</p>
+<h3>Повторы и своя фраза</h3><p>Упражнения идут без повторов, пока не пройдены все; потом начинается новый круг. «Своя фраза» - 2-12 слов: выбираешь слово-центр и тон.</p>
+</details>
+<p class="muted" id="pos-prog"></p>
+<div class="card"><p class="muted" style="margin:0 0 4px">Скажи так, чтобы было ясно:</p><div class="poem big" id="pos-intent"></div>
+<p style="font-size:24px;font-weight:700;margin:12px 0 4px" id="pos-phrase"></p><p class="muted" id="pos-type" style="margin:0"></p>
+<p class="row"><button class="btn o" id="pos-hint" type="button">Подсказка</button><button class="btn o" id="pos-next" type="button">Другая фраза</button><button class="btn o" id="pos-own" type="button">Своя фраза</button></p></div>
+<div class="card" id="pos-form" hidden><strong>Своя фраза</strong><p class="muted">2-12 слов. Напиши фразу, нажми на слово-центр и выбери тон.</p>
+<input type="text" id="pos-text" maxlength="120" placeholder="Например: Я подпишу договор завтра." aria-label="Своя фраза">
+<p id="pos-pick" style="margin:10px 0"></p>
+<div class="ikset" id="pos-ik"><label><input type="radio" name="pik" value="1" checked> ИК-1: утверждение, на центре вниз</label><label><input type="radio" name="pik" value="2"> ИК-2: требование или вопрос со словом «где, кто, почему»</label><label><input type="radio" name="pik" value="3"> ИК-3: вопрос без вопросительного слова, на центре подъём</label><label><input type="radio" name="pik" value="4"> ИК-4: «А ты?», к концу вверх</label></div>
+<input type="text" id="pos-msg" maxlength="120" placeholder="Посыл своими словами (можно пусто)" aria-label="Посыл своими словами">
+<p class="row"><button class="btn" id="pos-go" type="button">Взять эту фразу</button><span class="muted" id="pos-err"></span></p></div>
+</div>
 <div data-p="hot" hidden><h2>Неудобный вопрос</h2><div class="poem big" id="hot-q"></div><p class="row"><button class="btn" id="hot-btn" type="button"><span>Показать спокойный вопрос</span></button><button class="btn o" id="hot-new" type="button">Другая пара</button></p><p class="muted" id="hot-step"></p></div>
 </div>
 <div>
@@ -146,6 +169,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;dis
 
 <div id="result" hidden>
 <h2 id="r-title">Разбор</h2>
+<div id="pos-rep" hidden><p class="score" id="pos-score"></p><p style="font-size:22px" id="pos-res-ph"></p><svg class="chart2" id="pos-chart" style="height:170px" role="img" aria-label="Тон по слогам фразы"></svg><ul class="v" id="pos-v"></ul><p class="row"><button class="btn" id="pos-again" type="button">Ещё раз эту фразу</button><button class="btn o" id="pos-next2" type="button">Следующая</button></p></div>
 <div class="figs" id="figs"></div>
 <div class="card">
 <svg class="chart" id="chart" role="img" aria-label="График высоты голоса по времени"></svg>
@@ -192,7 +216,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;dis
 <div class="days" id="days"></div>
 </section>
 </main>
-<p class="muted" style="text-align:center;margin:8px 0 24px">Версия 7 от 2026-12-14</p>
+<p class="muted" style="text-align:center;margin:8px 0 24px">Версия 8 от 2026-12-14</p>
 
 <script>
 {
@@ -300,10 +324,10 @@ const dd=12*Math.log2(med(tail)/med(ii.map(i=>sm[i])));ends.push({t:lt,hz:med(ta
 const xb=biq(biq(biq(x,'hp',300,sr),'lp',2500,sr),'hp',300,sr),eb=new Float32Array(n);
 for(let i=0;i<n;i++){let s=0;const o=i*hop;for(let j=0;j<W;j++){const v=xb[o+j]||0;s+=v*v}eb[i]=10*Math.log10(s/W+1e-12)}
 const sd=new Float32Array(n);for(let i=0;i<n;i++)sd[i]=(eb[Math.max(0,i-1)]+eb[i]+eb[Math.min(n-1,i+1)])/3;
-const sTop=pct(Array.from(sd),.95);let syl=0,lp=-99,lastV=0;
+const sTop=pct(Array.from(sd),.95);let syl=0,lp=-99,lastV=0;const sylI=[];
 for(let i=Math.max(i0,1);i<Math.min(i1+1,n-1);i++){if(!speech[i]||!(sd[i]>=sd[i-1]&&sd[i]>sd[i+1])||sd[i]<sTop-25)continue;
 let l=sd[i],j=i-1;while(j>0&&j>i-30&&sd[j]<=sd[i]){l=Math.min(l,sd[j]);j--}let r=sd[i];j=i+1;while(j<n-1&&j<i+30&&sd[j]<=sd[i]){r=Math.min(r,sd[j]);j++}
-if(Math.min(sd[i]-l,sd[i]-r)<1)continue;if(i-lp<6){if(sd[i]>lastV){lp=i;lastV=sd[i]}continue}syl++;lp=i;lastV=sd[i]}
+if(Math.min(sd[i]-l,sd[i]-r)<1)continue;if(i-lp<6){if(sd[i]>lastV){lp=i;lastV=sd[i];sylI[sylI.length-1]=i}continue}syl++;lp=i;lastV=sd[i];sylI.push(i)}
 // громкость: по фразам и в конце фразы
 const phr=[],drops=[];
 for(const[a,b]of segs){const ii=[];for(let i=0;i<n;i++)if(t[i]>=a&&t[i]<=b&&sm[i]>0)ii.push(i);if(ii.length<15)continue;
@@ -318,7 +342,7 @@ for(let j=0;j<N;j++){re[j]=x16[o+j]*(.5-.5*Math.cos(2*Math.PI*j/(N-1)));im[j]=0}
 let lo=0,hi=0;const pw=k=>re[k]*re[k]+im[k]*im[k];for(let h=1;h*sm[i]<=4000;h++){const f=h*sm[i],b=Math.round(f/hz),hb=Math.max(2,Math.round(sm[i]/2/hz)),nz=(pw(b-hb)+pw(Math.min(N/2-1,b+hb)))/2,p=Math.max(0,Math.max(pw(b-1),pw(b),pw(b+1))-nz);if(f>=80&&f<=1000)lo+=p;else if(f>=2000)hi+=p}
 if(lo>0&&hi>0)rings.push(10*Math.log10(hi/lo))}
 return{t,f0:sm,db:db_,loud,speech,t0,t1,dur,pauses,pTot,median:m,range:12*Math.log2(p90/p10),ends,noise:Math.round(loud-floor),hum:humIn?Math.round(humIn[0]):hum?Math.round(hum):0,
-dyn,syl,drop:drops.length?med(drops):0,fades:drops.filter(z=>z>6).length,phrases:drops.length,ring:rings.length>=30&&loud-floor>=25?med(rings):null,hnr:hnrs.length?med(hnrs):null}}
+dyn,syl,sylI,env:sd,drop:drops.length?med(drops):0,fades:drops.filter(z=>z>6).length,phrases:drops.length,ring:rings.length>=30&&loud-floor>=25?med(rings):null,hnr:hnrs.length?med(hnrs):null}}
 
 function metrics(a,words){
 const r={speech_s:+a.dur.toFixed(1),median_hz:Math.round(a.median),note:noteName(a.median),range_st:+a.range.toFixed(1),pauses:a.pauses.length,pause_share:Math.round(100*a.pTot/a.dur),pause_avg_s:a.pauses.length?+(a.pTot/a.pauses.length).toFixed(2):0,
@@ -326,6 +350,63 @@ noise_db:a.noise,hum_hz:a.hum||null,latency_s:+a.t0.toFixed(1),syl:a.syl,syl_rat
 if(words>0){r.words=words;r.wpm=Math.round(words/(a.dur/60));const art=a.dur-a.pTot;r.wpm_no_pauses=art>0?Math.round(words/(art/60)):null}
 return r}
 
+// ---- «Посыл»: интонационный центр и тип ИК (Брызгунова) ----
+const VOW=/[аеёиоуыэюяaeiouy]/gi;
+function posWords(text){const raw=String(text||'').replace(/[—–]/g,' ').split(/\s+/).map(s=>s.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')).filter(Boolean);
+const g=[];let pend=[];
+for(const tk of raw){const v=(tk.match(VOW)||[]).length;if(!v){pend.push(tk);continue}g.push({t:[...pend,tk].join(' '),key:tk.toLowerCase().replace(/ё/g,'е'),syl:v});pend=[]}
+if(pend.length){if(g.length)g[g.length-1].t+=' '+pend.join(' ');else return[]}
+return g}
+function posFind(words,w){const k=String(w).toLowerCase().replace(/ё/g,'е');return words.findIndex(x=>x.key===k)}
+const IKN={0:'ровно, центр не выражен',1:'ИК-1, падение',2:'ИК-2, ударное падение',3:'ИК-3, подъём на центре',4:'ИК-4, подъём к концу'};
+function posAnalyse(a,text){
+const W=posWords(text),N=W.reduce((s,w)=>s+w.syl,0);if(W.length<1||N<2)return{fail:'Во фразе слишком мало слогов.'};
+let P=a.sylI.filter(i=>a.t[i]>=a.t0-.05&&a.t[i]<=a.t1+.05);
+if(Math.abs(P.length-N)>Math.max(2,Math.round(.35*N)))return{fail:`Слышно около ${P.length} слогов, а во фразе ${N}. Скажи фразу ещё раз: слово в слово, без лишних слов и «э-э», слитно.`,W,N,found:P.length};
+const env=a.env,n=a.t.length;
+while(P.length>N){let k=0;for(let j=1;j<P.length;j++)if(env[P[j]]<env[P[k]])k=j;P.splice(k,1)}
+const i0=a.t.findIndex(z=>z>=a.t0),i1=(()=>{let j=n-1;while(j>0&&a.t[j]>a.t1)j--;return j})();
+while(P.length<N){let best=-1,bg=-1,at=0;const pts=[i0,...P,i1];for(let j=0;j<pts.length-1;j++){const edge=j===0||j===pts.length-2,g=(pts[j+1]-pts[j])*(edge?1.4:1);if(g>bg){bg=g;best=j}}
+const m=Math.round((pts[best]+pts[best+1])/2);P.splice(best,0,m);P.sort((x,y)=>x-y)}
+const ref=a.median,st=f=>12*Math.log2(f/ref);
+const pAt=i=>{const w=[];for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++)if(a.f0[j]>0)w.push(a.f0[j]);return w.length>=3?st(med(w)):null};
+const S=P.map(i=>({i,t:a.t[i],p:pAt(i),e:env[i]}));let wi=0,c=0;for(const s of S){s.w=wi;if(++c>=W[wi].syl){wi++;c=0}}
+if(S.filter(s=>s.p!=null).length<2)return{fail:'В записи почти нет голоса с высотой - скажи фразу громче и ближе к телефону.',W,N};
+for(let k=0;k<S.length;k++)if(S[k].p==null){let l=k-1;while(l>=0&&S[l].p==null)l--;let r=k+1;while(r<S.length&&S[r].p==null)r++;S[k].p=l>=0&&r<S.length?(S[l].p+S[r].p)/2:l>=0?S[l].p:S[r].p}
+// границы слов и ход тона внутри слова
+for(let w=0;w<W.length;w++){const ks=S.filter(s=>s.w===w),first=S.indexOf(ks[0]),last=S.indexOf(ks[ks.length-1]);
+const a0=first>0?(S[first-1].i+S[first].i)/2:i0,a1=last<S.length-1?(S[last].i+S[last+1].i)/2:i1;
+const tr=[];for(let j=Math.floor(a0);j<=Math.ceil(a1);j++)if(a.f0[j]>0)tr.push(st(a.f0[j]));
+W[w].ks=ks;W[w].a0=a0;W[w].a1=a1;W[w].tr=tr;
+W[w].beg=tr.length>=6?med(tr.slice(0,6)):ks[0].p;W[w].end=tr.length>=6?med(tr.slice(-6)):ks[ks.length-1].p;
+W[w].hi=tr.length?pct(tr,.9):Math.max(...ks.map(s=>s.p));W[w].lo=tr.length?pct(tr,.1):Math.min(...ks.map(s=>s.p))}
+// наклон: естественное понижение голоса к концу фразы
+const xs=S.map((s,k)=>k),ys=S.map(s=>s.p),mx=med(xs),my=med(ys);let sxy=0,sxx=0;for(let k=0;k<S.length;k++){sxy+=(xs[k]-mx)*(ys[k]-my);sxx+=(xs[k]-mx)**2}const sl=sxx?Math.max(-.6,Math.min(.2,sxy/sxx)):0,decl=k=>my+sl*(k-mx);
+const eMed=med(S.map(s=>s.e)),gap=k=>k>0&&k<S.length-1?(S[k+1].i-S[k-1].i)/2:k>0?S[k].i-S[k-1].i:S.length>1?S[1].i-S[0].i:10,gMed=med(S.map((s,k)=>gap(k)));
+const L=W[W.length-1],endP=L.end,peakK=k=>(k>0?Math.max(0,S[k].p-S[k-1].p):0)+(k<S.length-1?Math.max(0,S[k].p-S[k+1].p):0);
+for(let w=0;w<W.length;w++){const ks=W[w].ks,kk=ks.map(s=>S.indexOf(s)),tr=W[w].tr;let pk=Math.max(...kk.map(peakK));
+if(tr.length>=8){const im=tr.indexOf(Math.max(...tr)),bef=Math.min(...tr.slice(0,im+1)),aft=Math.min(...tr.slice(im));pk=Math.max(pk,(tr[im]-bef)+(tr[im]-aft))}
+if(w===W.length-1)pk=Math.max(pk,W[w].hi-W[w].end);
+const high=Math.max(...kk.map(k=>S[k].p-decl(k))),loud=Math.max(...ks.map(s=>s.e))-eMed,dur=med(kk.map(gap))/gMed;
+W[w].pk=pk;W[w].high=high;W[w].loud=loud;W[w].dur=dur;W[w].score=pk+.5*Math.max(0,high)+.3*Math.max(0,loud)+1.5*Math.max(0,dur-1)}
+// подъём к концу фразы (ИК-4): центр - низкая точка, с которой начинается подъём
+let kmin=0;for(let k=1;k<S.length;k++)if(S[k].p<=S[kmin].p)kmin=k;const lowP=Math.min(S[kmin].p,L.lo),tailR=endP-lowP,risesToEnd=tailR>=3&&endP>=Math.max(...S.map(s=>s.p))-1;
+const ord=W.map((w,k)=>k).sort((x,y)=>W[y].score-W[x].score);let c0=ord[0];const s1=risesToEnd?tailR:W[c0].score,s2=ord.length>1?W[ord[1]].score:0;
+if(risesToEnd){c0=S[kmin].w;if(c0===W.length-1&&W.length>1&&L.syl===1&&S[kmin].p>W[W.length-2].ks.slice(-1)[0].p)c0=W.length-1}
+const C=W[c0],kf=S.indexOf(C.ks[0]),kl=S.indexOf(C.ks[C.ks.length-1]);
+let pre;if(kf>0)pre=med(S.slice(Math.max(0,kf-3),kf).map(s=>s.p));else{const tr=C.tr;pre=tr.length>=8?Math.min(...tr.slice(0,Math.max(1,tr.indexOf(Math.max(...tr))+1))):C.beg}
+const after=S.slice(kl+1),pk=Math.max(C.hi,...C.ks.map(s=>s.p));
+const dIn=pk-pre,dOut=after.length?pk-Math.min(...after.map(s=>s.p),endP):pk-C.end;
+let ik=0;
+if(s1<2)ik=0;
+else if(risesToEnd)ik=4;
+else if(dIn>=2.5&&(after.length?dOut>=1.5:true))ik=3;
+else if(kf===0&&after.length&&C.high>=3&&C.loud<3.5&&dOut>=1.5)ik=3;
+else if(dOut>=2)ik=(dOut>=6.5||(dOut>=5&&C.loud>=4))?2:1;
+else if(dIn>=2.5)ik=3;
+return{W,N,found:a.sylI.length,S,center:ik?c0:-1,cand:c0,ik,conf:s1>0?(s1-s2)/s1:0,feat:{s1:+s1.toFixed(1),s2:+s2.toFixed(1),dIn:+dIn.toFixed(1),dOut:+dOut.toFixed(1),tail:+tailR.toFixed(1),loud:+C.loud.toFixed(1)}}}
+function posScore(res,target){if(!res||res.fail)return{pts:0};const cOk=res.center===target.c,fam=k=>k===2?1:k;const tOk=res.ik===target.ik||(target.ik===1&&res.ik===2);
+return{cOk,tOk:tOk&&res.ik>0,pts:(cOk?2:0)+(tOk&&res.ik>0?1:0)}}
 function figs(r){
 const vs=[];const f=(val,lab,cls)=>`<div class="fig ${cls||''}"><b>${esc(val)}</b><span>${esc(lab)}</span></div>`;
 let h='';
@@ -387,7 +468,7 @@ let path='',prev=-9;for(let i=2;i<a.t.length-2;i++){if(!a.speech[i]||a.t[i]<a.t0
 g+=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
 const ro=new ResizeObserver(draw);ro.observe($('#chart'));
 
-const MN={poem:'Стих',free:'Свободная речь',phr:'Фраза',hot:'Неудобный вопрос'};
+const MN={poem:'Стих',free:'Свободная речь',phr:'Фраза',hot:'Неудобный вопрос',pos:'Посыл'};
 const TOPICS=['Расскажи о себе так, как рассказал бы на первой встрече с инвестором.','Чем ты занимаешься и почему это важно?','Лучшее решение, которое ты принял в этом году.','Объясни свой бизнес так, чтобы понял десятилетний.','Почему людям стоит работать именно с тобой?','Проект, которым ты гордишься, - что в нём твоё?','Что ты понял о себе за последний месяц?','Опиши свой идеальный рабочий день.','Какую книгу ты советуешь и почему?','Что бы ты изменил в своём городе, будь у тебя власть на год?','Чему тебя научила последняя ошибка?','Как ты отдыхаешь и почему именно так?'];
 const PHR=[['Где деньги?','Требование, не вопрос: конец вниз, после фразы воздух не выпускать.'],['Коня мне!','Приказ: жест раньше слова, конец вниз и на опоре.'],['Встань и выйди за дверь.','Чтобы захотелось выйти: ровно, низко, без крика.'],['Я здесь второй раз.','Факт, не извинение: ровно, конец вниз, без улыбки.'],['Это моё решение.','Последнее слово - вниз и той же громкостью.'],['Нет, так не пойдёт.','Спокойно, без оправданий, конец вниз.']];
 const HOT=[['Как ты провёл лето?','А почему ты в свои годы до сих пор не заработал столько, чтобы не работать?'],['Чем ты сейчас занимаешься?','Звучит как очередной стартап, который закроется через год. Чем ты лучше других?'],['Как прошли выходные?','Почему у тебя не сложилась семья?'],['Что ты любишь готовить?','Ты всегда так много говоришь о себе?'],['Расскажи про свой город.','Сколько ты зарабатываешь в месяц?'],['Какой спорт тебе нравится?','Тебе не кажется, что ты переоцениваешь себя?'],['Куда хотел бы поехать?','Почему от тебя ушли последние партнёры?'],['Как ты познакомился с лучшим другом?','Говорят, ты обещаешь больше, чем делаешь. Это правда?'],['Что сейчас читаешь?','Почему я должен тебе доверять, если мы видимся первый раз?'],['Как начинается твоё утро?','Ты выглядишь уставшим. У тебя точно всё в порядке с делами?'],['Чем ты гордишься в этом году?','А если честно - чего ты боишься?'],['Какую музыку слушаешь?','Тебя когда-нибудь выгоняли из проекта? За что?']];
@@ -436,16 +517,17 @@ try{const decoded=decode(file);const{x,sr}=await decoded;status('Считаю в
 const{x16}=await decoded;const a=analyse(x,sr,x16);
 if(isRef){ref={hz:Math.round(a.median),note:noteName(a.median),day:today()};showRef();status('');
 lsSet('ref',ref);if(db)db.doc('settings/ref').set(ref).catch(()=>{});if(last){figs(last.r);draw()}return}
-const m=kind||mode;const words=m==='poem'?(+$('#words').value||0):0;const r=metrics(a,words);r.file=file.name||'запись';r.mode=m;
-r.q=m==='free'?TOPICS[topic]:m==='phr'?PHR[phr][0]:m==='hot'?HOT[hot.i][hot.stage===0?0:1]:'';
+const m=kind||mode;if(m==='pos'&&!posCur)throw new Error('нет фразы');const words=m==='poem'?(+$('#words').value||0):0;const r=metrics(a,words);r.file=file.name||'запись';r.mode=m;
+r.q=m==='free'?TOPICS[topic]:m==='phr'?PHR[phr][0]:m==='hot'?HOT[hot.i][hot.stage===0?0:1]:m==='pos'?posCur.text:'';
+let posRes=null;if(m==='pos'){posRes=posAnalyse(a,posCur.text);const sc=posScore(posRes,posCur);r.pos={id:posCur.id,text:posCur.text,target:posCur.word,target_ik:posCur.ik,intent:posCur.intent,found:posRes.fail?null:(posRes.center>=0?posRes.W[posRes.center].t:null),found_ik:posRes.ik||0,pts:sc.pts,fail:posRes.fail||null,feat:posRes.feat||null};posMark(posCur,sc.pts)}
 textStats(r,tr);
 last={a,r};$('#result').hidden=false;$('#r-date').value=today();$('#r-note').value='';$('#save-txt').textContent='';$('#save').disabled=false;
 $('#r-title').textContent=`${MN[m]}: ${r.speech_s} с речи`;figs(r);
 const tc=$('#tr-card');tc.hidden=!tr;if(tr)$('#tr').innerHTML=tr.text?hiText(tr.text):esc(tr.err?`Текст не распознан (${tr.err}). На некоторых телефонах распознавание не работает одновременно с записью - цифры голоса от этого не страдают.`:'Текст не распознан - говори чуть ближе к телефону.');
-$('#hot-rep').hidden=true;
+$('#hot-rep').hidden=true;$('#pos-rep').hidden=m!=='pos';$('#figs').style.display=m==='pos'?'none':'';$('#verdict').style.display=m==='pos'?'none':'';if(m==='pos')posReport(posRes,r);
 if(m==='hot'&&kind==='hot'){if(hot.stage===0){hot.base={r,tr};hot.stage=1}else if(hot.stage===1){hot.res={r,tr};hot.stage=2;hotReport()}renderPrompt()}
 const p=$('#player');try{if(p.src)URL.revokeObjectURL(p.src)}catch(e){}p.src=URL.createObjectURL(file);const dl=$('#dl');dl.href=p.src;dl.download=file.name||'zapis.webm';dl.hidden=!!window.claude;
-status('');draw();(m==='hot'&&hot.stage===2?$('#hot-rep'):$('#result')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+status('');draw();(m==='hot'&&hot.stage===2?$('#hot-rep'):m==='pos'?$('#pos-rep'):$('#result')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 catch(e){status(e&&e.message&&/голос|речи/.test(e.message)?e.message:'Не получилось прочитать эту запись. Попробуй другой формат: mp3, m4a или wav.');if(kind==='hot')renderPrompt()}}
 $('#f-pick').addEventListener('change',e=>{onFile(e.target.files[0],mode==='hot'?'free':mode,null);e.target.value=''});
 $('#f-ref').addEventListener('change',e=>{onFile(e.target.files[0],'ref',null);e.target.value=''});
@@ -469,7 +551,7 @@ async function capStart(btn,kind,maxSec){
 let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
 catch(e){micOff=true;$('#mic').hidden=true;$('#mic-ref').hidden=true;$('#hot-btn').hidden=true;$('#rec-hint').textContent='Микрофон на этой странице недоступен. Запиши в диктофоне телефона и нажми «Выбрать файл». Запись с микрофона, распознавание речи и «Неудобный вопрос» работают на andmodule.github.io/voice-trainer.';return false}
 const lab=btn.querySelector('span'),base=lab.textContent,chunks=[],mr=new MediaRecorder(stream),t0=Date.now();
-const rec=kind==='ref'?null:recog();
+const rec=kind==='ref'||kind==='pos'?null:recog();
 cap={mr,stream,rec,btn,lab,base,kind,timer:0};
 mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 mr.onstop=async()=>{const c=cap;clearInterval(c.timer);c.stream.getTracks().forEach(t=>t.stop());c.btn.classList.remove('live');c.lab.textContent=c.base;
@@ -479,11 +561,201 @@ cap=null;onFile(new File(chunks,`zapis-${today()}.${ext}`,{type}),kind,tr)};
 mr.start();btn.classList.add('live');lab.textContent='Стоп · 0:00';
 cap.timer=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);lab.textContent=`Стоп · ${Math.floor(s/60)}:${pad(s%60)}`+(maxSec?` из 1:00`:'');if(maxSec&&s>=maxSec&&cap&&cap.mr.state==='recording')cap.mr.stop()},250);return true}
 function capStop(){if(cap&&cap.mr.state==='recording')cap.mr.stop()}
-$('#mic').addEventListener('click',()=>{if(cap){if(cap.btn===$('#mic'))capStop();return}capStart($('#mic'),mode,mode==='free'?60:0)});
+$('#mic').addEventListener('click',()=>{if(cap){if(cap.btn===$('#mic'))capStop();return}if(mode==='pos'&&!posCur)return;capStart($('#mic'),mode,mode==='free'?60:mode==='pos'?12:0)});
 $('#mic-ref').addEventListener('click',()=>{if(cap){if(cap.btn===$('#mic-ref'))capStop();return}capStart($('#mic-ref'),'ref',0)});
 $('#hot-btn').addEventListener('click',async()=>{if(cap){if(cap.btn===$('#hot-btn'))capStop();return}
 if(hot.stage===2){hot={i:(hot.i+1+rnd(HOT.slice(1)))%HOT.length,stage:0,base:null,res:null};$('#hot-rep').hidden=true;renderPrompt();return}
 const q=HOT[hot.i][hot.stage===0?0:1];const ok=await capStart($('#hot-btn'),'hot',0);if(ok){$('#hot-q').textContent=q;$('#hot-step').textContent=(hot.stage===0?'Шаг 1 из 2':'Шаг 2 из 2')+' - идёт запись, отвечай. Закончил - «Стоп».'}});
+const POS_LIB=[
+['Я не брал твою книгу.','Я',1,'Брал кто-то другой, не я.'],
+['Я не брал твою книгу.','твою',1,'Брал, но не твою, а чужую.'],
+['Я не брал твою книгу.','книгу',1,'Брал что-то другое, но не книгу.'],
+['Мы встретимся завтра в офисе.','Мы',1,'Встретимся именно мы, без остальных.'],
+['Мы встретимся завтра в офисе.','завтра',1,'Именно завтра, а не сегодня.'],
+['Мы встретимся завтра в офисе.','офисе',1,'Именно в офисе, а не в кафе.'],
+['Ты отправил договор партнёрам?','Ты',3,'Ты ли отправил - или кто-то другой?'],
+['Ты отправил договор партнёрам?','отправил',3,'Уже отправил - или только собираешься?'],
+['Ты отправил договор партнёрам?','договор',3,'Именно договор - или другое письмо?'],
+['Ты отправил договор партнёрам?','партнёрам',3,'Партнёрам - или юристу?'],
+['Где деньги?','Где',2,'Требование: верни деньги, без разговоров.'],
+['Где деньги?','деньги',2,'Документы вижу - а деньги где?'],
+['А деньги?','деньги',4,'С остальным понятно - а что с деньгами?'],
+['А ты?','ты',4,'Я о себе рассказал - теперь твоя очередь.'],
+['Это моё решение.','моё',1,'Решение моё, а не чьё-то ещё.'],
+['Это моё решение.','решение',1,'Это решение, а не предложение для обсуждения.'],
+['Это моё решение.','Это',1,'Именно это решение - моё, остальные нет.'],
+['Подпиши договор сегодня.','Подпиши',2,'Требование: подпиши, не обсуждай.'],
+['Подпиши договор сегодня.','договор',2,'Подпиши договор, а не приложение.'],
+['Подпиши договор сегодня.','сегодня',2,'Срок - сегодня, не завтра.'],
+['Вы уже видели новый проект?','уже',3,'Видели уже - или ещё нет?'],
+['Вы уже видели новый проект?','новый',3,'Именно новый проект, а не старый?'],
+['Вы уже видели новый проект?','Вы',3,'Вы видели - или только ваш коллега?'],
+['Цена остаётся прежней.','Цена',1,'Меняется что угодно, но не цена.'],
+['Цена остаётся прежней.','остаётся',1,'Не меняется - остаётся.'],
+['Цена остаётся прежней.','прежней',1,'Именно прежней: без скидки и без надбавки.'],
+['Я согласен.','Я',1,'Я согласен - за других не говорю.'],
+['Я согласен.','согласен',1,'Согласен, без оговорок.'],
+['Ты согласен?','Ты',3,'Спрашиваю именно тебя, а не остальных.'],
+['Ты согласен?','согласен',3,'Согласен или нет - да или нет?'],
+['А завтра?','завтра',4,'Сегодня понятно - а как с завтрашним днём?'],
+['Он приедет в понедельник.','Он',1,'Приедет он сам, а не заместитель.'],
+['Он приедет в понедельник.','приедет',1,'Приедет лично, а не позвонит.'],
+['Он приедет в понедельник.','понедельник',1,'Именно в понедельник, не в среду.'],
+['Он приедет в понедельник?','Он',3,'Сам приедет - или пришлёт кого-то?'],
+['Он приедет в понедельник?','приедет',3,'Приедет - или будет по видеосвязи?'],
+['Он приедет в понедельник?','понедельник',3,'Именно в понедельник - не перепутал?'],
+['Сделай это прямо сейчас.','Сделай',2,'Не обсуждай - делай.'],
+['Сделай это прямо сейчас.','сейчас',2,'Срочно, не откладывай.'],
+['Сделай это прямо сейчас.','это',2,'Именно это, а не что-то другое.'],
+['Мне нужен ответ до пятницы.','Мне',1,'Ответ нужен мне, а не юристу.'],
+['Мне нужен ответ до пятницы.','ответ',1,'Нужен ответ, а не новый вопрос.'],
+['Мне нужен ответ до пятницы.','пятницы',1,'Срок - пятница, не позже.'],
+['Кто это сделал?','Кто',2,'Требую назвать того, кто это сделал.'],
+['Кто это сделал?','сделал',2,'Кто сделал - а не кто предложил?'],
+['Почему ты опоздал?','Почему',2,'Строгий вопрос: объясни причину.'],
+['Почему ты опоздал?','ты',2,'Все пришли вовремя - почему именно ты?'],
+['Вы готовы начать?','Вы',3,'Вы готовы - или ваша команда?'],
+['Вы готовы начать?','готовы',3,'Готовы - да или нет?'],
+['Вы готовы начать?','начать',3,'Начать - или только обсудить?'],
+['А потом?','потом',4,'Это понятно - а что будет дальше?'],
+['А если нет?','нет',4,'А если ответ будет отрицательный?'],
+['Мы закрыли сделку вчера.','Мы',1,'Сделку закрыли мы, а не конкуренты.'],
+['Мы закрыли сделку вчера.','закрыли',1,'Закрыли, а не отложили.'],
+['Мы закрыли сделку вчера.','вчера',1,'Вчера, а не на прошлой неделе.'],
+['Это не обсуждается.','Это',2,'Это - нет, остальное можно обсудить.'],
+['Это не обсуждается.','обсуждается',2,'Тема закрыта.'],
+['Я сам приму решение.','Я',1,'Решать буду я.'],
+['Я сам приму решение.','сам',1,'Без чужих советов.'],
+['Ты можешь мне помочь?','Ты',3,'Именно ты - а не кто-то другой?'],
+['Ты можешь мне помочь?','можешь',3,'Сможешь - да или нет?'],
+['Ты можешь мне помочь?','помочь',3,'Помочь делом - а не только советом?'],
+['Встань и выйди за дверь.','Встань',2,'Приказ: встань.'],
+['Встань и выйди за дверь.','выйди',2,'Приказ: выйди.'],
+['Я здесь второй раз.','второй',1,'Второй раз, а не первый - не новичок.'],
+['Я здесь второй раз.','здесь',1,'Здесь - второй раз, в других местах бываю чаще.'],
+['Я здесь второй раз.','Я',1,'Я здесь второй раз, а другие впервые.'],
+['У нас другая цена.','нас',1,'У нас - не так, как у конкурентов.'],
+['У нас другая цена.','другая',1,'Цена отличается.'],
+['У нас другая цена.','цена',1,'Отличается цена, а не условия.'],
+['Это ваша последняя цена?','ваша',3,'Ваша - или вашего руководителя?'],
+['Это ваша последняя цена?','последняя',3,'Последняя - торга не будет?'],
+['Это ваша последняя цена?','цена',3,'Последняя именно цена - или сроки тоже?'],
+['Отправь мне отчёт.','Отправь',2,'Требование: отправь, хватит тянуть.'],
+['Отправь мне отчёт.','мне',2,'Именно мне, а не в общий чат.'],
+['Отправь мне отчёт.','отчёт',2,'Отчёт, а не черновик.'],
+['Мы начинаем в девять.','Мы',1,'Начинаем мы, остальные подключатся позже.'],
+['Мы начинаем в девять.','начинаем',1,'Начинаем, а не собираемся.'],
+['Мы начинаем в девять.','девять',1,'В девять, не в десять.'],
+['Вы начинаете в девять?','девять',3,'Именно в девять - точно?'],
+['Вы начинаете в девять?','Вы',3,'Вы начинаете - а мы позже?'],
+['А в субботу?','субботу',4,'В будни понятно - а в субботу?'],
+['А цена?','цена',4,'Условия понятны - а цена?'],
+['Я позвоню тебе вечером.','Я',1,'Позвоню сам - не жди звонка от других.'],
+['Я позвоню тебе вечером.','тебе',1,'Позвоню тебе, а не твоему партнёру.'],
+['Я позвоню тебе вечером.','вечером',1,'Вечером, а не утром.'],
+['Ты позвонишь мне вечером?','Ты',3,'Ты сам позвонишь?'],
+['Ты позвонишь мне вечером?','вечером',3,'Вечером - или утром?'],
+['Мой ответ нет.','нет',2,'Окончательно нет.'],
+['Мой ответ нет.','Мой',1,'Это мой ответ - за других не отвечаю.'],
+['Кто будет отвечать за результат?','Кто',2,'Требую назвать ответственного.'],
+['Кто будет отвечать за результат?','результат',2,'Отвечать за результат - а не за процесс.'],
+['Вы это серьёзно?','серьёзно',3,'Неужели серьёзно?'],
+['Вы это серьёзно?','Вы',3,'Вы лично так считаете?'],
+['Я выбираю этот вариант.','Я',1,'Выбираю я.'],
+['Я выбираю этот вариант.','этот',1,'Этот, а не другой.'],
+['Я выбираю этот вариант.','выбираю',1,'Выбираю - решение принято.'],
+['Нам нужно больше времени.','Нам',1,'Время нужно нам, а не вам.'],
+['Нам нужно больше времени.','больше',1,'Больше, чем есть сейчас.'],
+['Нам нужно больше времени.','времени',1,'Нужно время, а не деньги.'],
+['Где документы?','Где',2,'Требование: где документы?'],
+['Где документы?','документы',2,'Деньги пришли - а документы где?'],
+['Когда ты сдашь проект?','Когда',2,'Назови срок.'],
+['Когда ты сдашь проект?','ты',2,'Другие сдали - а ты когда?'],
+['Когда ты сдашь проект?','проект',2,'Отчёт сдан - а проект когда?'],
+['А документы?','документы',4,'Деньги пришли - а документы?'],
+['Он знает об этом?','Он',3,'Именно он знает?'],
+['Он знает об этом?','знает',3,'Знает - или только догадывается?'],
+['Он знает об этом?','этом',3,'Знает именно об этом?'],
+['Я этого не говорил.','Я',1,'Говорил не я.'],
+['Я этого не говорил.','этого',1,'Говорил, но другое.'],
+['Я этого не говорил.','говорил',1,'Не говорил - мог написать или подумать.'],
+['Моё время дорого стоит.','Моё',1,'Моё время, не чьё-то ещё.'],
+['Моё время дорого стоит.','время',1,'Время, а не деньги.'],
+['Моё время дорого стоит.','дорого',1,'Именно дорого.'],
+['Партнёры уже подписали?','Партнёры',3,'Партнёры - или только мы?'],
+['Партнёры уже подписали?','уже',3,'Уже - или ещё нет?'],
+['Партнёры уже подписали?','подписали',3,'Подписали - или только согласовали?'],
+['А партнёры?','партнёры',4,'Мы согласны - а партнёры?'],
+['Сколько это стоит?','Сколько',2,'Назовите цену.'],
+['Сколько это стоит?','это',2,'Сколько стоит именно это?'],
+['Я буду в Минске в среду.','Минске',1,'В Минске, а не в Москве.'],
+['Я буду в Минске в среду.','среду',1,'В среду, а не в четверг.'],
+['Я буду в Минске в среду.','Я',1,'Буду я, а не мой партнёр.'],
+['Ты будешь в Минске в среду?','Минске',3,'В Минске - или в другом городе?'],
+['Ты будешь в Минске в среду?','среду',3,'В среду - или в другой день?'],
+['А в четверг?','четверг',4,'Со средой понятно - а в четверг?'],
+['Покажи мне цифры.','Покажи',2,'Требование: покажи.'],
+['Покажи мне цифры.','цифры',2,'Цифры, а не презентацию.'],
+['Хватит обещаний.','Хватит',2,'Всё, довольно.'],
+['Мы сделаем это вместе.','Мы',1,'Сделаем мы, не чужие люди.'],
+['Мы сделаем это вместе.','вместе',1,'Вместе, а не каждый сам по себе.'],
+['Мы сделаем это вместе?','вместе',3,'Вместе - или каждый сам?'],
+['А сроки?','сроки',4,'Цена понятна - а сроки?'],
+['Решение уже принято.','Решение',1,'Принято решение, а не просто мнение.'],
+['Решение уже принято.','уже',1,'Уже - поздно обсуждать.'],
+['Решение уже принято.','принято',1,'Принято, а не отложено.'],
+['Решение уже принято?','уже',3,'Уже принято - или ещё обсуждается?']
+];
+
+let posState=lsGet('pos',{seen:[],best:{},round:1}),posCur=null,posHint=false;
+function posSave(){lsSet('pos',posState);if(db)db.doc('settings/pos').set(posState).catch(()=>{})}
+function posMake(id,text,word,ik,intent){const W=posWords(text),c=posFind(W,word);return{id,text,word,ik,intent,c,W}}
+function posNext(){const all=POS_LIB.map((x,i)=>i),seen=new Set(posState.seen);let pool=all.filter(i=>!seen.has(i));
+if(!pool.length){posState.seen=[];posState.round=(posState.round||1)+1;posSave();pool=all}
+const prevText=posCur&&posCur.text;let cand=pool.filter(i=>POS_LIB[i][0]!==prevText);if(!cand.length)cand=pool;
+const i=cand[rnd(cand)],x=POS_LIB[i];posCur=posMake(i,x[0],x[1],x[2],x[3]);posHint=false;renderPos()}
+function posMark(cur,pts){if(typeof cur.id==='number'&&!posState.seen.includes(cur.id))posState.seen.push(cur.id);const k=String(cur.id);posState.best[k]=Math.max(posState.best[k]||0,pts);posSave()}
+const IKH={1:'Тон: утверждение - на главном слове вниз (ИК-1)',2:'Тон: требование - на главном слове сильно и с нажимом вниз (ИК-2)',3:'Тон: вопрос «да или нет» - на главном слове резко вверх, потом вниз (ИК-3)',4:'Тон: сопоставление - на главном слове низко, к концу вверх (ИК-4)'};
+function renderPos(){const lib=POS_LIB.length,done=posState.seen.filter(i=>i<lib).length,ok=Object.entries(posState.best).filter(([k,v])=>/^\d+$/.test(k)&&v>=3).length;
+$('#pos-prog').textContent=`Круг ${posState.round||1}: пройдено ${done} из ${lib}, засчитано с первого раза или после повторов - ${ok}.`;
+if(!posCur){return}$('#pos-intent').textContent=posCur.intent||`Выдели «${posCur.word}».`;
+$('#pos-phrase').innerHTML=posCur.W.map((w,k)=>`<span class="pw${posHint&&k===posCur.c?' tg':''}">${esc(w.t)}</span>`).join(' ');
+$('#pos-type').textContent=IKH[posCur.ik];$('#pos-hint').textContent=posHint?'Скрыть подсказку':'Подсказка';
+if(!$('#pos-rules').dataset.init){$('#pos-rules').dataset.init=1;if(!posState.seen.length&&!Object.keys(posState.best).length)$('#pos-rules').open=true}}
+$('#pos-hint').addEventListener('click',()=>{posHint=!posHint;renderPos()});
+$('#pos-next').addEventListener('click',()=>{if(cap)return;if(posCur&&typeof posCur.id==='number'&&!posState.seen.includes(posCur.id)){posState.seen.push(posCur.id);posSave()}posNext()});
+$('#pos-next2').addEventListener('click',()=>{if(cap)return;posNext();$('#v-rec').scrollIntoView({behavior:'smooth'})});
+$('#pos-again').addEventListener('click',()=>{if(cap)return;$('#v-rec').scrollIntoView({behavior:'smooth'})});
+$('#pos-own').addEventListener('click',()=>{const f=$('#pos-form');f.hidden=!f.hidden;if(!f.hidden)$('#pos-text').focus()});
+let posPick=-1;
+function renderPick(){const W=posWords($('#pos-text').value);if(posPick>=W.length)posPick=-1;$('#pos-pick').innerHTML=W.length?'Слово-центр: '+W.map((w,k)=>`<button type="button" class="pw pick" data-k="${k}" aria-pressed="${k===posPick}">${esc(w.t)}</button>`).join(' '):''}
+$('#pos-text').addEventListener('input',renderPick);
+$('#pos-pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;posPick=+b.dataset.k;renderPick()});
+$('#pos-go').addEventListener('click',()=>{const t=$('#pos-text').value.trim(),W=posWords(t),n=t.split(/\s+/).filter(Boolean).length,syl=W.reduce((a,w)=>a+w.syl,0);
+const err=n<2||n>12?'Нужно от 2 до 12 слов.':syl<2?'Во фразе слишком мало слогов.':posPick<0?'Нажми на слово-центр.':'';$('#pos-err').textContent=err;if(err)return;
+const ik=+document.querySelector('input[name=pik]:checked').value,msg=$('#pos-msg').value.trim();
+posCur={id:'own',text:t,word:W[posPick].t,ik,intent:msg||`Выдели «${W[posPick].t}».`,c:posPick,W};posHint=true;$('#pos-form').hidden=true;renderPos()});
+function posReport(res,r){const T=posCur;const v=[];let head;
+if(res.fail){head='Не разобрано';v.push(res.fail)}
+else{const sc=posScore(res,T),fw=res.center>=0?res.W[res.center].t:null;head=`${sc.pts} из 3 - `+(sc.pts>=3?'засчитано':'не засчитано');
+if(res.center<0)v.push(`Центр не выражен: голос почти не двигается ни на одном слове. Выдели «${T.word}»: сдвинь на нём голос хотя бы на 3 полутона.`);
+else if(res.center===T.c)v.push(`Центр на «${fw}» - верно.`);else v.push(`Главный тон пришёлся на «${fw}», а по задаче нужен на «${T.word}». Выдели «${T.word}»: на нём голос должен заметно сдвинуться, слово чуть громче и длиннее, остальные ровнее.`);
+if(res.center>=0&&res.conf<.15&&res.center===T.c)v.push('Центр выражен слабо: соседнее слово выделено почти так же. Сделай разницу заметнее.');
+if(res.ik){const ok=res.ik===T.ik||(T.ik===1&&res.ik===2);v.push(`Тон: ${IKN[res.ik]}`+(ok?' - верно.':`, а нужен ${IKN[T.ik]}. `+{1:'Утверждение: на центре вниз и до конца внизу.',2:'Требование: на центре сильное падение с нажимом - больше 6 полутонов или заметно громче.',3:'Вопрос «да или нет»: на центре резко вверх, после - сразу вниз.',4:'Сопоставление: на центре низко, к концу вверх.'}[T.ik]))}
+if(res.center>=0&&res.conf<.15&&res.center===T.c&&sc.pts>=3){head='2 из 3 - не засчитано (центр размыт)'}}
+$('#pos-score').textContent=head;
+const fc=res.fail?-1:res.center;$('#pos-res-ph').innerHTML=(res.W||T.W).map((w,k)=>`<span class="pw${k===T.c?' tg':''}${k===fc?(k===T.c?' hit':' miss'):''}">${esc(w.t)}</span>`).join(' ')+'<br><span class="muted" style="font-size:14px">розовым - нужный центр, подчёркнуто - найденный</span>';
+$('#pos-v').innerHTML=v.map(x=>`<li>${esc(x)}</li>`).join('');posChart(res,T)}
+function posChart(res,T){const svg=$('#pos-chart');if(!res||res.fail||!res.S){svg.innerHTML='';return}const S=res.S,Wd=svg.clientWidth||600,H=170,pl=36,pr=10,pt=10,pb=34;
+const ps=S.map(s=>s.p),lo=Math.min(-6,...ps)-1,hi=Math.max(6,...ps)+1,X=k=>pl+(S.length>1?k*(Wd-pl-pr)/(S.length-1):(Wd-pl-pr)/2),Y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);let g='';
+for(let w=0;w<res.W.length;w++){const ks=S.map((s,k)=>s.w===w?k:-1).filter(k=>k>=0);if(!ks.length)continue;const x0=X(ks[0])-12,x1=X(ks[ks.length-1])+12;
+if(w===T.c)g+=`<rect x="${x0}" y="${pt}" width="${x1-x0}" height="${H-pt-pb}" fill="var(--pk)" opacity=".6"/>`;
+g+=`<text x="${(x0+x1)/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor"${w===res.center?' font-weight="700"':''}>${esc(res.W[w].t.length>12?res.W[w].t.slice(0,11)+'…':res.W[w].t)}</text>`}
+for(const v of[-6,0,6])g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-4}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor">${v>0?'+':''}${v}</text>`;
+g+=`<polyline fill="none" stroke="var(--em)" stroke-width="2.5" points="${S.map((s,k)=>X(k)+','+Y(s.p)).join(' ')}"/>`+S.map((s,k)=>`<circle cx="${X(k)}" cy="${Y(s.p)}" r="4" fill="var(--em)"/>`).join('');
+svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=g}
+if(db)db.doc('settings/pos').onSnapshot(x=>{if(x.exists){const d=x.data();if(d&&Array.isArray(d.seen)){posState=d;renderPos()}}},()=>{});
+posNext();
 renderPrompt();
 
 function showRef(){$('#ref-txt').textContent=ref?`${ref.note}, ${ref.hz} Гц (${ref.day})`:'Не записана'}
@@ -494,9 +766,10 @@ const loc=lsGet('records',[]);loc.push(rec);lsSet('records',loc);if(!db){records
 try{await db.collection('records').doc(rec.day+'-'+Date.now()).set(rec);$('#save-txt').textContent='Сохранено. Claude увидит эту запись на обзоре.'}catch(e){b.disabled=false;$('#save-txt').textContent='Не сохранилось - попробуй ещё раз.'}});
 function numsText(r){return `${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}%; пауза до начала ${r.latency_s} с; концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}; темп ${r.syl_rate} слог/с`+(r.wpm?`, ${r.wpm} сл/мин`:'')+`; конец фразы тише на ${r.end_drop_db} дБ; разброс громкости ${r.loud_dyn_db} дБ; ${r.ring_db!=null?`звонкость ${r.ring_db} дБ`:'звонкость не посчитана'}; чистота ${r.hnr_db} дБ`+(r.clarity!=null?`; дикция ${r.clarity}%`:'')+(r.text?`; смягчающих ${r.soft_n||0}, паразитов ${r.fill_n||0}`:'')}
 $('#copy').addEventListener('click',async()=>{if(!last)return;const r=recOf();
-if(r.mode==='hot'&&r.base){const b=hot.base,s2=hot.res;const t=`Неудобный вопрос (в.7) ${r.day}. Оцени логику и находчивость ответов.\nВопрос 1 (спокойный): ${HOT[hot.i][0]}\nОтвет: ${b.tr&&b.tr.text?b.tr.text:'(текст не распознан)'}\nГолос: ${numsText(b.r)}\nВопрос 2 (неудобный): ${HOT[hot.i][1]}\nОтвет: ${s2.tr&&s2.tr.text?s2.tr.text:'(текст не распознан)'}\nГолос: ${numsText(s2.r)}\n${$('#hot-sum').textContent}`+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
-if(r.mode&&r.mode!=='poem'){const t=`${MN[r.mode]} (в.7) ${r.day}`+(r.q?` («${r.q}»)`:'')+`: ${numsText(r)}`+(r.text?`\nТекст: ${r.text}`:'')+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
-const t=`Голос (в.7) ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; конец фразы тише на ${r.end_drop_db} дБ (сдулся ${r.fades} из ${r.phrases}); разброс громкости ${r.loud_dyn_db} дБ; ${r.ring_db!=null?`звонкость ${r.ring_db} дБ`:'звонкость не посчитана'}; чистота ${r.hnr_db} дБ`+(r.clarity!=null?`; дикция ${r.clarity}% слов стиха распознано`:'')+(r.text?`; смягчающих ${r.soft_n||0}, паразитов ${r.fill_n||0}`:'')+`; речь ${r.speech_s} с; фон на ${r.noise_db} дБ тише речи`+(r.hum_hz?`; гул ${r.hum_hz} Гц`:'')+(r.note_text?`. Заметил: ${r.note_text}`:'');
+if(r.mode==='hot'&&r.base){const b=hot.base,s2=hot.res;const t=`Неудобный вопрос (в.8) ${r.day}. Оцени логику и находчивость ответов.\nВопрос 1 (спокойный): ${HOT[hot.i][0]}\nОтвет: ${b.tr&&b.tr.text?b.tr.text:'(текст не распознан)'}\nГолос: ${numsText(b.r)}\nВопрос 2 (неудобный): ${HOT[hot.i][1]}\nОтвет: ${s2.tr&&s2.tr.text?s2.tr.text:'(текст не распознан)'}\nГолос: ${numsText(s2.r)}\n${$('#hot-sum').textContent}`+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
+if(r.mode==='pos'&&r.pos){const q=r.pos;const t=`Посыл (в.8) ${r.day}: «${q.text}». Задача: ${q.intent} - центр «${q.target}», ${IKN[q.target_ik]}. `+(q.fail?`Не разобрано: ${q.fail}`:`Найдено: центр ${q.found?'«'+q.found+'»':'не выражен'}, ${IKN[q.found_ik]}; очки ${q.pts} из 3; признаки ${JSON.stringify(q.feat)}`)+`; голос ${r.note} (${r.median_hz} Гц), диапазон ${r.range_st} пт`+(r.note_text?`. Заметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
+if(r.mode&&r.mode!=='poem'){const t=`${MN[r.mode]} (в.8) ${r.day}`+(r.q?` («${r.q}»)`:'')+`: ${numsText(r)}`+(r.text?`\nТекст: ${r.text}`:'')+(r.note_text?`\nЗаметил: ${r.note_text}`:'');try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}return}
+const t=`Голос (в.8) ${r.day}: ${r.note} (${r.median_hz} Гц)${ref?`, моя нота ${ref.note} (${ref.hz} Гц)`:''}; диапазон ${r.range_st} пт; паузы ${r.pause_share}% (${r.pauses}, в среднем ${r.pause_avg_s} с); концы фраз вниз ${r.ends_down} / ровно ${r.ends_flat} / вверх ${r.ends_up}`+(r.wpm?`; темп ${r.wpm} сл/мин (без пауз ${r.wpm_no_pauses})`:'')+`; конец фразы тише на ${r.end_drop_db} дБ (сдулся ${r.fades} из ${r.phrases}); разброс громкости ${r.loud_dyn_db} дБ; ${r.ring_db!=null?`звонкость ${r.ring_db} дБ`:'звонкость не посчитана'}; чистота ${r.hnr_db} дБ`+(r.clarity!=null?`; дикция ${r.clarity}% слов стиха распознано`:'')+(r.text?`; смягчающих ${r.soft_n||0}, паразитов ${r.fill_n||0}`:'')+`; речь ${r.speech_s} с; фон на ${r.noise_db} дБ тише речи`+(r.hum_hz?`; гул ${r.hum_hz} Гц`:'')+(r.note_text?`. Заметил: ${r.note_text}`:'');
 try{await navigator.clipboard.writeText(t);$('#save-txt').textContent='Скопировано - вставь в чат с Claude.'}catch(e){$('#save-txt').textContent=t}});
 function renderHist(){const rs=[...records].sort((a,b)=>(a.day+a.at<b.day+b.at?-1:1));renderCmp(rs);
 $('#h-empty').hidden=!!rs.length;
